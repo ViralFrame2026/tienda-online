@@ -69,6 +69,7 @@ test("cambiar un precio en el panel actualiza la tienda", async ({ page, shop, a
   await page.getByLabel(/^Precio promocional/).fill("18.500");
   await page.getByRole("button", { name: /^Guardar/ }).first().click();
   await expect.poll(async () => (await db.from("products").select("sale_price").eq("id", shop.productId).single()).data!.sale_price).toBe(18500);
+  await expect(page.getByText("Cambios guardados").filter({ visible: true }).first()).toBeVisible(); // recién ahí terminó de refrescar la tienda
   await page.goto(`/producto/${shop.slug}`);
   await expect(page.getByText("$18.500").filter({ visible: true }).first()).toBeVisible();
 });
@@ -134,5 +135,10 @@ test("sube la foto de un producto, reducida y en un formato liviano", async ({ p
   await expect.poll(async () => (await uploaded()).length, { timeout: 20_000 }).toBe(1);
   const path = (await uploaded())[0]!.storage_path!;
   expect(path).toMatch(/\.(webp|jpg)$/);
+  // La foto se ve en el panel, ya pasada por el optimizador de imágenes.
+  const img = page.locator(`img[src*="${path.split("/").pop()}"]`).first();
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
+  await page.goto("about:blank");
   await db.storage.from("media").remove([path]);
 });
