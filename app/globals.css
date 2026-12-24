@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Tokens. --accent, --ink y --paper se sobrescriben desde la configuración de la tienda (app/layout.tsx). */
+:root {
+  --ink: #0b0b0c;
+  --paper: #ffffff;
+  --accent: #b23a22;
+  --on-accent: #ffffff;
+  --on-ink: #ffffff;
+}
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-on-ink: var(--on-ink);
+  --color-graphite: color-mix(in oklab, var(--ink) 72%, var(--paper)); /* texto secundario, AA */
+  --color-line: color-mix(in oklab, var(--ink) 14%, var(--paper));
+  --color-field: color-mix(in oklab, var(--ink) 52%, var(--paper)); /* borde de controles, 3:1 */
+  --color-mist: color-mix(in oklab, var(--ink) 5%, var(--paper));
+  --color-ok: #1c6b3f;
+  --color-warn: #8a5300;
+  --color-danger: #b3261e;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-ui: 2px;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@layer base {
+  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .on-dark :focus-visible { outline-color: var(--on-ink); }
+  ::selection { background: var(--ink); color: var(--on-ink); }
+}
+/* Titulares: Archivo expandida, el rasgo propio de la marca. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+@utility nums { font-variant-numeric: tabular-nums; }
+@utility shell { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@keyframes slide-right { from { transform: translateX(100%); } }
+@keyframes slide-left { from { transform: translateX(-100%); } }
+@keyframes pop { from { opacity: 0; transform: translateY(12px); } }
+dialog[open].dialog-right { animation: slide-right 0.28s var(--ease-out-soft); }
+dialog[open].dialog-left { animation: slide-left 0.28s var(--ease-out-soft); }
+dialog[open].dialog-pop { animation: pop 0.2s var(--ease-out-soft); }
