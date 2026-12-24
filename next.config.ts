@@ -19,6 +19,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Netlify solo expone estas variables al compilar: se fijan acá para usarlas en tiempo de ejecución.
+  env: { HOSTING: process.env.NETLIFY ? "netlify" : process.env.VERCEL ? "vercel" : "other", HOSTING_URL: process.env.NETLIFY ? (process.env.URL ?? "") : "" },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],

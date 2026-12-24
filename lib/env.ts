@@ -10,6 +10,7 @@ export const supabaseAnonKey = () => required("NEXT_PUBLIC_SUPABASE_ANON_KEY", p
 export function siteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return explicit.replace(/\/+$/, "");
+  if (process.env.HOSTING_URL) return process.env.HOSTING_URL.replace(/\/+$/, "");
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
   return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
