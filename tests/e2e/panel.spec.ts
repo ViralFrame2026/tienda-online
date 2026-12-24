@@ -67,9 +67,12 @@ test("cambiar un precio en el panel actualiza la tienda", async ({ page, shop, a
   await login(page, admin);
   await page.goto(`/admin/productos/${shop.productId}`);
   await page.getByLabel(/^Precio promocional/).fill("18.500");
+  // Tras guardar, el panel vuelve a pedir sus datos: irse antes cortaría ese pedido.
+  const refreshed = page.waitForResponse((r) => r.request().method() === "GET" && r.url().includes(`/admin/productos/${shop.productId}?_rsc=`));
   await page.getByRole("button", { name: /^Guardar/ }).first().click();
   await expect.poll(async () => (await db.from("products").select("sale_price").eq("id", shop.productId).single()).data!.sale_price).toBe(18500);
-  await expect(page.getByText("Cambios guardados").filter({ visible: true }).first()).toBeVisible(); // recién ahí terminó de refrescar la tienda
+  await expect(page.getByText("Cambios guardados").filter({ visible: true }).first()).toBeVisible();
+  await (await refreshed).finished();
   await page.goto(`/producto/${shop.slug}`);
   await expect(page.getByText("$18.500").filter({ visible: true }).first()).toBeVisible();
 });
