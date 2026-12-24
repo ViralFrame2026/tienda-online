@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Fase actual:** publicado en https://tienda-viralframe.netlify.app. Falta la clave privada de Supabase en Netlify: sin ella se ve el catálogo, pero no se generan pedidos ni se ingresa al panel.
+**Fase actual:** publicado en https://tienda-viralframe.netlify.app. Los pedidos por WhatsApp funcionan y el administrador está creado.
 **Última actualización:** 24/12/2026.
 **Último commit estable:** el más reciente de `main` (`git log -1`).
 
@@ -46,8 +46,8 @@ Además se agregó un freno propio a la prueba de contraseñas y la cookie de se
 
 ## Pendiente (requiere al dueño)
 
-1. Cargar `SUPABASE_SERVICE_ROLE_KEY` en Netlify, crear el usuario administrador y cerrar el registro público en Supabase: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-2. Verificar en la URL real: ingreso al panel, compra completa y WhatsApp en un celular.
+1. Cerrar el registro público en Supabase (Authentication → Sign In / Providers): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+2. Verificar en la URL real, con un celular: ingreso al panel y envío del mensaje de WhatsApp. La compra ya se probó con navegador automático.
 3. Cargar marca, productos y medidas reales, y borrar la demostración.
 4. Hacer revisar los textos legales y la obligación de mostrar el precio sin impuestos nacionales.
 
