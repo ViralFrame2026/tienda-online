@@ -14,6 +14,10 @@ Los [términos de Vercel](https://vercel.com/legal/terms) limitan el plan gratui
 4. **Deploy**. Vas a tener `https://NOMBRE.netlify.app` con HTTPS. El nombre se cambia en **Project configuration**.
 5. En Supabase → **Authentication → URL Configuration**, poné esa dirección como *Site URL*.
 
+El despliegue actual se subió sin conectar el repositorio: un push a `main` **no** publica. Para automatizarlo: **Project configuration → Build & deploy → Link repository**. Cambiar una variable también exige volver a desplegar.
+
+Las cuentas gratuitas creadas desde el 30/10/2026 no pueden quitar el cartel [Powered by Netlify](https://docs.netlify.com/manage/projects/powered-by-netlify-badge/). La tienda le deja lugar abajo a la derecha (`--hud` en `app/layout.tsx`).
+
 ## Verificar
 
 - [ ] La portada abre con HTTPS y muestra los productos.

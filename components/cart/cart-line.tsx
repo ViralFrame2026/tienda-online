@@ -20,7 +20,7 @@ export function CartLine({ item, issue, onNavigate, allowVariantChange = false }
       <Link href={`/producto/${item.slug}`} onClick={onNavigate} tabIndex={-1} aria-hidden className={`relative aspect-4/5 overflow-hidden rounded-ui bg-mist ${blocked ? "opacity-50 grayscale" : ""}`}>
         {item.image && <Image src={item.image} alt="" fill sizes="88px" className="object-cover" />}
       </Link>
-      <div className="grid min-w-0 content-between gap-3">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-between gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Link href={`/producto/${item.slug}`} onClick={onNavigate} className="font-semibold hover:underline">{item.name}</Link>
@@ -37,7 +37,7 @@ export function CartLine({ item, issue, onNavigate, allowVariantChange = false }
             <button type="button" className="min-h-8 underline underline-offset-4" onClick={() => (blocked ? remove(item.variantId) : setQuantity(item.variantId, issue.available))}>{blocked ? "Quitar del carrito" : `Llevar ${issue.available}`}</button>
           </div>
         ) : null}
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div role="group" aria-label={`Cantidad de ${name}`} className="flex items-center rounded-ui border border-field">
             <button type="button" className={step} aria-label="Restar uno" disabled={item.quantity <= 1} onClick={() => setQuantity(item.variantId, item.quantity - 1)}><Minus aria-hidden className="size-4" /></button>
             <span className="nums min-w-8 text-center text-sm font-semibold" aria-live="polite">{item.quantity}</span>

@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Fase actual:** desarrollo, integración y auditoría terminados. Falta publicar, que requiere cuentas del dueño.
+**Fase actual:** publicado en https://tienda-viralframe.netlify.app. Falta la clave privada de Supabase en Netlify: sin ella se ve el catálogo, pero no se generan pedidos ni se ingresa al panel.
 **Última actualización:** 24/12/2026.
 **Último commit estable:** el más reciente de `main` (`git log -1`).
 
@@ -23,9 +23,11 @@ Corrida contra la compilación de producción y Supabase local.
 | Lint y tipos | sin errores |
 | Unitarias | 16 de 16 |
 | Integración con PostgreSQL | 29 de 29 |
-| Punta a punta | 22 casos en celular y 22 en escritorio, todos correctos |
+| Punta a punta | 88 de 88: los mismos 22 casos en celular y escritorio (Chrome), iPhone (WebKit) y Firefox |
 | Compilación | correcta |
-| Empaquetado para Netlify | termina bien; la función de borde no se pudo validar porque la red de desarrollo bloquea `edge.netlify.com` |
+| Empaquetado para Netlify | desplegado y funcionando |
+| Sitio público | páginas, redirección de `/admin`, sitemap y carrito correctos en 320 px, celular y escritorio |
+| Base en la nube | idéntica a la local en funciones, columnas, restricciones, políticas y permisos; sin sesión, pedidos, usuarios y cupones están cerrados |
 
 ## Auditoría independiente
 
@@ -44,18 +46,19 @@ Además se agregó un freno propio a la prueba de contraseñas y la cookie de se
 
 ## Pendiente (requiere al dueño)
 
-1. Crear el proyecto de Supabase y el sitio de Netlify: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+1. Cargar `SUPABASE_SERVICE_ROLE_KEY` en Netlify, crear el usuario administrador y cerrar el registro público en Supabase: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 2. Verificar en la URL real: ingreso al panel, compra completa y WhatsApp en un celular.
 3. Cargar marca, productos y medidas reales, y borrar la demostración.
 4. Hacer revisar los textos legales y la obligación de mostrar el precio sin impuestos nacionales.
 
 ## Integraciones pendientes
 
-Supabase en la nube, Netlify y dominio propio. Ninguna está conectada. No hay avisos por email: los pedidos y arrepentimientos se ven en el panel.
+Dominio propio y despliegue automático desde GitHub (hoy cada publicación se sube a mano). No hay avisos por email: los pedidos y arrepentimientos se ven en el panel.
 
 ## Límites conocidos
 
-- No se probó en Safari, Firefox, celulares físicos ni con lector de pantalla.
+- El plan gratuito de Netlify muestra el cartel «Powered by Netlify». El diseño le reserva lugar; solo se quita con un plan pago.
+- No se probó en celulares físicos ni con lector de pantalla.
 - El stock exacto por variante es público: la tienda lo usa para limitar cantidades.
 - El inventario se filtra en memoria: alcanza para miles de variantes, no para decenas de miles.
 - Una imagen subida en un formulario que después se cancela queda guardada en Storage.
