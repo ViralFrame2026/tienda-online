@@ -22,10 +22,10 @@ export function Dialog({ open, onClose, title, children, side = "center", footer
       className={`bg-paper p-0 text-ink backdrop:bg-black/55 ${shape} ${side === "center" ? "dialog-pop" : side === "right" ? "dialog-right" : "dialog-left"}`}>
       {open && (
         <div className="flex h-full max-h-[inherit] flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
+          <div className="flex items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-5">
             <h2 className="text-lg font-bold">{title}</h2>
             <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-11 place-items-center rounded-ui hover:bg-mist"><X aria-hidden className="size-5" /></button>
-          </header>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
           {footer && <footer className="border-t border-line p-5">{footer}</footer>}
         </div>

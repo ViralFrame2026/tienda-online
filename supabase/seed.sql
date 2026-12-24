@@ -26,9 +26,9 @@ begin
     ('Esenciales', 'esenciales', 'Colección de demostración: básicos para todos los días.', '/demo/coleccion.webp', true, true) returning id into col;
 
   for r in select * from (values
-    ('Remera Oversize', 'remera-oversize', 'remeras', d_urban, chart_tee, 32000, 26900, true, true, 'OVR', '{Blanco,Negro}'::text[], '{S,M,L,XL}'::text[], '{oversize-1,oversize-2}'::text[],
+    ('Remera Oversize', 'remera-oversize', 'remeras', d_urban, chart_tee, 32000, 26900, true, true, 'OVR', '{Blanco}'::text[], '{S,M,L,XL}'::text[], '{oversize-1,oversize-2}'::text[],
       'Calce amplio con hombro caído.'),
-    ('Remera Classic', 'remera-classic', 'remeras', d_basic, chart_tee, 25000, null, true, false, 'CLA', '{Blanco,Negro,Gris}', '{S,M,L,XL}', '{classic-1,classic-2}',
+    ('Remera Classic', 'remera-classic', 'remeras', d_basic, chart_tee, 25000, null, true, false, 'CLA', '{Blanco}', '{S,M,L,XL}', '{classic-1,classic-2}',
       'Calce recto y cuello redondo.'),
     ('Remera Boxy', 'remera-boxy', 'remeras', d_peace, chart_tee, 29500, null, false, true, 'BOX', '{Negro}', '{S,M,L}', '{boxy-1,boxy-2}',
       'Calce cuadrado y largo corto, con estampa frontal.'),
@@ -50,7 +50,7 @@ begin
       from unnest(r.imgs) with ordinality i(f, n);
     insert into public.product_variants (product_id, color_id, size_id, sku, stock)
       select p, c.id, s.id, 'DEMO-' || r.sku || '-' || upper(left(c.name, 3)) || '-' || case s.name when 'Único' then 'U' else s.name end,
-        case when s.name = 'XL' and c.name = 'Negro' then 0 when s.name = 'S' then 2 else 8 end
+        case when s.name = 'XL' and c.name = 'Gris' then 0 when s.name = 'S' then 2 else 8 end
       from public.colors c cross join public.sizes s where c.name = any (r.cols) and s.name = any (r.szs);
     insert into public.inventory_movements (variant_id, sku, type, quantity, stock_after, reason)
       select id, sku, 'restock', stock, stock, 'Stock inicial de demostración' from public.product_variants where product_id = p and stock > 0;
