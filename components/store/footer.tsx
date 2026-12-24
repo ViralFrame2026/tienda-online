@@ -8,7 +8,7 @@ const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:un
 export function Footer({ settings: s, categories, pages }: { settings: Settings; categories: Category[]; pages: { slug: string; title: string }[] }) {
   const social = ([["Instagram", s.instagram_url], ["Facebook", s.facebook_url], ["TikTok", s.tiktok_url], ["YouTube", s.youtube_url]] as const).filter(([, url]) => url);
   return (
-    <footer className="store-footer on-dark bg-ink text-on-ink">
+    <footer className="store-footer on-dark bg-ink pb-[var(--hud)] text-on-ink">
       <div className="shell grid grid-cols-2 gap-x-8 gap-y-10 py-12 md:py-16 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
         <div className="max-lg:col-span-2">
           <p className="display text-3xl break-words">{s.brand_name}</p>

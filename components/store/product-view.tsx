@@ -167,7 +167,7 @@ export function ProductView({ product: p, title, sizeChart }: { product: Product
       </div>
 
       {buyable && (
-        <div data-buybar role="region" aria-label="Comprar" className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+        <div data-buybar role="region" aria-label="Comprar" className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+var(--hud)+env(safe-area-inset-bottom))] md:hidden">
           <p className="nums grid shrink-0 leading-tight [&_s]:text-sm">{price}</p>
           <Button size="lg" onClick={addToCart} className="min-w-0 flex-1 px-3!">Agregar al carrito</Button>
         </div>

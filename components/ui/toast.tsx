@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={push}>
       {children}
       <div role="status" aria-live="polite" className="sr-only">{items.at(-1)?.text}</div>
-      <div ref={box} popover="manual" aria-hidden className="pointer-events-none fixed inset-x-4 top-auto bottom-4 m-0 w-auto justify-items-center gap-2 border-0 bg-transparent p-0 open:grid">
+      <div ref={box} popover="manual" aria-hidden className="pointer-events-none fixed inset-x-4 top-auto bottom-[calc(1rem+var(--hud))] m-0 w-auto justify-items-center gap-2 border-0 bg-transparent p-0 open:grid">
         {items.map((t) => (
           <p key={t.id} className={`rounded-ui px-4 py-3 text-sm font-medium shadow-lg ${t.tone === "error" ? "bg-danger text-white" : "bg-ink text-on-ink"}`}>{t.text}</p>
         ))}

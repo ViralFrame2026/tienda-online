@@ -57,8 +57,9 @@ dialog[open].dialog-pop { animation: pop 0.2s var(--ease-out-soft); }
 /* ───────── Tienda ───────── */
 /* La barra de compra móvil ocupa el borde inferior: el botón de WhatsApp y el pie se corren para no quedar tapados. */
 @media (width < 48rem) {
-  body:has([data-buybar]) .store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body:has([data-buybar]) .store-footer { padding-bottom: calc(5rem + var(--hud, 0px) + env(safe-area-inset-bottom)); }
 }
+body:not(:has(.store-footer)) { padding-bottom: var(--hud, 0px); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 @keyframes hero-settle { from { transform: scale(1.06); } }

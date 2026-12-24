@@ -27,6 +27,9 @@ export async function generateViewport(): Promise<Viewport> {
   return { themeColor: (await getSettings()).color_ink, width: "device-width", initialScale: 1 };
 }
 
+/** El plan gratuito de Netlify muestra un cartel fijo abajo a la derecha: se le reserva lugar para que no tape botones. */
+const HUD = { "--hud": process.env.HOSTING === "netlify" ? "4rem" : "0px" } as CSSProperties;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
   const theme = {
@@ -34,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     "--on-accent": readableOn(s.color_accent), "--on-ink": readableOn(s.color_ink),
   } as CSSProperties;
   return (
-    <html lang="es-AR" className={archivo.variable} style={theme}>
+    <html lang="es-AR" className={archivo.variable} style={{ ...theme, ...HUD }}>
       <body>{children}</body>
     </html>
   );
