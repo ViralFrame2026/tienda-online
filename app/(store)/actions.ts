@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { clientId } from "@/lib/client-id";
 import { MAX_CART_LINES } from "@/lib/domain";
+import { getPublicOrder } from "@/lib/order-view";
 import { serviceClient } from "@/lib/supabase/service";
 
 // Únicas escrituras que puede iniciar un visitante. Precio, stock y total los calcula PostgreSQL.
@@ -30,7 +31,7 @@ export async function quoteCart(items: { variantId: string; quantity: number }[]
   return data as unknown as Quote;
 }
 
-export type OrderResult = { ok: true; code: string; token: string } | { ok: false; error: string; quote?: Quote };
+export type OrderResult = { ok: true; code: string; token: string; whatsappUrl: string | null } | { ok: false; error: string; quote?: Quote };
 
 export async function createOrder(input: { items: { variantId: string; quantity: number }[]; customer: CustomerInput; coupon?: string; idempotencyKey: string }): Promise<OrderResult> {
   const items = Items.safeParse(input?.items);
@@ -43,7 +44,11 @@ export async function createOrder(input: { items: { variantId: string; quantity:
   });
   if (error) { console.error("[order]", error.code, error.message); return { ok: false, error: "No pudimos registrar el pedido. Probá de nuevo en un momento." }; }
   const r = data as unknown as { ok: boolean; error?: string; code: string; token: string; cart?: Quote };
-  if (r.ok) return { ok: true, code: r.code, token: r.token };
+  if (r.ok) {
+    // El pedido ya existe: si fallara el armado del enlace, la página del pedido vuelve a intentarlo.
+    const view = await getPublicOrder(r.token).catch(() => null);
+    return { ok: true, code: r.code, token: r.token, whatsappUrl: view?.url ?? null };
+  }
   const messages: Record<string, string> = {
     CART_CHANGED: "Cambió la disponibilidad de algún producto. Revisá el carrito antes de continuar.",
     COUPON_INVALID: "El cupón ya no es válido para este carrito.",
