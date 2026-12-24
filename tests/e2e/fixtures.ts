@@ -21,6 +21,8 @@ async function staff(role: "admin" | "employee", run: string) {
 }
 
 export const test = base.extend<Fixtures>({
+  // Cada prueba es un visitante distinto: si no, el límite antiabuso por conexión las mezcla.
+  extraHTTPHeaders: async ({}, provide) => provide({ "x-real-ip": `e2e-${randomUUID()}` }),
   shop: async ({}, provide) => {
     const run = randomUUID().slice(0, 8);
     const [{ data: colors }, { data: sizes }, { data: cat }] = await Promise.all([

@@ -46,7 +46,7 @@ grant execute on all functions in schema public to service_role;
 grant select on public.categories, public.collections, public.designs, public.tags, public.sizes, public.colors, public.size_charts,
   public.size_measurements, public.products, public.product_images, public.product_variants, public.product_collections, public.product_tags,
   public.store_settings, public.pages, public.catalog_products to anon, authenticated;
-grant execute on function private.staff_role(), private.is_staff(), private.is_admin(), private.show_demo(), private.normalize(text) to anon, authenticated;
+grant execute on function private.staff_role(), private.is_staff(), private.is_admin(), private.show_demo(), private.normalize(text) to anon, authenticated, service_role;
 grant execute on function public.effective_price(public.products) to anon, authenticated;
 
 create policy read_visible on public.categories for select using (is_visible or (select private.is_staff()));

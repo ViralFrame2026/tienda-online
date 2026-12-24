@@ -7,8 +7,8 @@ test("compra completa: carrito, pedido pendiente y mensaje a WhatsApp", async ({
   await addToCart(page, shop, "Negro", "L", 2);
   await page.getByRole("link", { name: "Revisar y finalizar" }).click();
   await expect(page.getByTestId("cart-total")).toHaveText("$40.000");
-  await page.getByLabel("Nombre").fill("José Ñúñez & Cía");
-  await page.getByLabel("Localidad").fill("Lanús");
+  await page.getByRole("textbox", { name: /^Nombre/ }).fill("José Ñúñez & Cía");
+  await page.getByRole("textbox", { name: /^Localidad/ }).fill("Lanús");
   const popup = context.waitForEvent("page");
   await page.getByRole("button", { name: finish }).dblclick(); // doble clic
   const wa = await popup;

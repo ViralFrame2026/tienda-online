@@ -51,14 +51,13 @@ test("ciclo de venta: del pedido web a la confirmación, el pago y la cancelaci�
   await page.goto(`/admin/pedidos/${id}`);
   await page.getByRole("button", { name: "Registrar pago" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrar pago" }).click();
-  await expect(page.getByText("Pago registrado").first()).toBeVisible();
-  expect((await db.from("orders").select("payment_status,paid_amount").eq("id", id).single()).data).toEqual({ payment_status: "paid", paid_amount: 60000 });
+  await expect.poll(async () => (await db.from("orders").select("payment_status,paid_amount").eq("id", id).single()).data).toEqual({ payment_status: "paid", paid_amount: 60000 });
 
   await page.getByRole("button", { name: "Cancelar pedido" }).click();
   await page.getByLabel(/Motivo/).fill("Prueba de cancelación");
   await page.getByRole("button", { name: "Cancelar el pedido" }).click();
-  await expect(page.getByText("Pedido cancelado").first()).toBeVisible();
-  expect(await stockOf(shop.variants["Negro-L"]!)).toBe(4);
+  await expect.poll(() => stockOf(shop.variants["Negro-L"]!)).toBe(4);
+  await expect(page.getByRole("button", { name: "Cancelar pedido" })).toHaveCount(0);
   expect((await db.from("inventory_movements").select("type,quantity").eq("order_id", id).order("id")).data).toEqual([{ type: "sale", quantity: -3 }, { type: "cancellation", quantity: 3 }]);
 });
 

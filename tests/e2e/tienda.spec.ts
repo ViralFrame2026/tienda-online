@@ -10,7 +10,7 @@ test("todas las páginas cargan, sin scroll horizontal ni enlaces rotos", async 
     expect(res!.status(), path).toBe(200);
     await expect(page.getByRole("heading", { level: 1 }), path).toHaveCount(1);
     expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
-    for (const h of await page.locator("a[href^='/']").evaluateAll((l) => l.map((a) => a.getAttribute("href")!.split("#")[0]!))) if (h) links.add(h);
+    for (const h of await page.locator("a[href^='/']").evaluateAll((l) => l.map((a) => a.getAttribute("href")!.split("#")[0]!))) if (h && !h.includes("tmp-e2e")) links.add(h); // sin los productos de otras pruebas en paralelo
   }
   expect(links.size).toBeGreaterThan(15);
   for (const l of links) expect((await request.get(l)).status(), l).toBeLessThan(400);
