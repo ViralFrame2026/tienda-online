@@ -44,11 +44,10 @@ Además se agregó un freno propio a la prueba de contraseñas y la cookie de se
 
 ## Pendiente (requiere al dueño)
 
-1. Dar acceso de escritura a GitHub y subir `main`.
-2. Crear el proyecto de Supabase y el sitio de Netlify: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-3. Verificar en la URL real: ingreso al panel, compra completa y WhatsApp en un celular.
-4. Cargar marca, productos y medidas reales, y borrar la demostración.
-5. Hacer revisar los textos legales y la obligación de mostrar el precio sin impuestos nacionales.
+1. Crear el proyecto de Supabase y el sitio de Netlify: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+2. Verificar en la URL real: ingreso al panel, compra completa y WhatsApp en un celular.
+3. Cargar marca, productos y medidas reales, y borrar la demostración.
+4. Hacer revisar los textos legales y la obligación de mostrar el precio sin impuestos nacionales.
 
 ## Integraciones pendientes
 
