@@ -13,6 +13,8 @@ export default defineConfig({
   projects: [
     { name: "celular", use: { ...devices["Pixel 7"] } },
     { name: "escritorio", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    // Safari y Firefox: en GitHub Actions, o con E2E_TODOS=1 si están instalados.
+    ...(process.env.CI || process.env.E2E_TODOS ? [{ name: "iphone", use: { ...devices["iPhone 14"] } }, { name: "firefox", use: { ...devices["Desktop Firefox"] } }] : []),
   ],
   webServer: { command: `npx next start -p ${PORT}`, url: `http://localhost:${PORT}/robots.txt`, reuseExistingServer: true, timeout: 60_000 },
 });

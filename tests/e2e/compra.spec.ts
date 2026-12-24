@@ -31,8 +31,8 @@ test("compra completa: carrito, pedido pendiente y mensaje a WhatsApp", async ({
   await expect(page.getByRole("button", { name: /Abrir carrito/ })).toHaveAccessibleName("Abrir carrito"); // vacío
 });
 
-test("copia el pedido si WhatsApp no abre", async ({ page, context, shop }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("copia el pedido si WhatsApp no abre", async ({ page, context, shop, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.addInitScript(() => { window.open = () => null; }); // ventana bloqueada
   await addToCart(page, shop);
   await page.goto("/carrito");
@@ -40,7 +40,8 @@ test("copia el pedido si WhatsApp no abre", async ({ page, context, shop }) => {
   await page.waitForURL(/\/pedido\//);
   await page.getByRole("button", { name: "Copiar pedido" }).click();
   await expect(page.getByRole("button", { name: "Pedido copiado" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByTestId("order-message").textContent());
+  // Solo Chromium deja leer el portapapeles en una prueba.
+  if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByTestId("order-message").textContent());
 });
 
 test("carrito: cantidades, cambio de variante, persistencia y eliminación", async ({ page, shop }) => {

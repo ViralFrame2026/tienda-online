@@ -241,6 +241,16 @@ describe("venta e inventario", () => {
 
 describe("seguridad (RLS y permisos)", () => {
   const denied = (r: { error: { code: string } | null }) => expect(r.error?.code).toBe("42501");
+  it("el ajuste en lote es todo o nada y no está abierto a visitantes", async () => {
+    const [a, b] = [await stock(vA), await stock(vB)];
+    const entries = (qa: number, qb: number) => [{ variant_id: vA, quantity: qa }, { variant_id: vB, quantity: qb }];
+    const bad = await admin.rpc("adjust_stock_many", { p_entries: entries(5, -9999), p_mode: "add", p_reason: "Prueba" });
+    expect(bad.error?.message).toBe("NEGATIVE_STOCK");
+    expect([await stock(vA), await stock(vB)]).toEqual([a, b]);
+    expect((await admin.rpc("adjust_stock_many", { p_entries: entries(2, 3), p_mode: "add", p_reason: "Prueba" })).error).toBeNull();
+    expect([await stock(vA), await stock(vB)]).toEqual([a + 2, b + 3]);
+    for (const c of [anon, outsider]) expect((await c.rpc("adjust_stock_many", { p_entries: entries(1, 1), p_mode: "add", p_reason: "Prueba" })).error).not.toBeNull();
+  });
   it("el visitante solo ve lo publicado", async () => {
     expect((await anon.from("products").select("id").eq("id", draftId)).data).toEqual([]);
     expect((await anon.from("product_variants").select("id").in("id", [vOff, vDraft])).data).toEqual([]);

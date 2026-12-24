@@ -11,7 +11,7 @@
 | Tienda | Inicio, catálogo con filtros, búsqueda y orden, categorías, colecciones, ficha con galería y variantes, guía de talles, páginas legales editables, botón de arrepentimiento |
 | Venta | Carrito persistente, cupones, control de precio y stock en el servidor, pedido registrado, mensaje de WhatsApp y copia manual |
 | Panel | Resumen, pedidos, inventario con movimientos, productos, variantes, imágenes, categorías, colecciones, diseños, etiquetas, medidas, cupones, páginas, usuarios y configuración |
-| Base | Esquema normalizado, RLS en todas las tablas, operaciones de stock atómicas, cuatro migraciones |
+| Base | Esquema normalizado, RLS en todas las tablas, operaciones de stock atómicas, cinco migraciones |
 | Entrega | Documentación, CI de GitHub Actions y configuración de Netlify |
 
 ## Verificación
@@ -22,8 +22,8 @@ Corrida contra la compilación de producción y Supabase local.
 |---|---|
 | Lint y tipos | sin errores |
 | Unitarias | 16 de 16 |
-| Integración con PostgreSQL | 28 de 28 |
-| Punta a punta | 21 casos en celular y 21 en escritorio, todos correctos |
+| Integración con PostgreSQL | 29 de 29 |
+| Punta a punta | 22 casos en celular y 22 en escritorio, todos correctos |
 | Compilación | correcta |
 | Empaquetado para Netlify | termina bien; la función de borde no se pudo validar porque la red de desarrollo bloquea `edge.netlify.com` |
 
@@ -58,7 +58,6 @@ Supabase en la nube, Netlify y dominio propio. Ninguna está conectada. No hay a
 - No se probó en Safari, Firefox, celulares físicos ni con lector de pantalla.
 - El stock exacto por variante es público: la tienda lo usa para limitar cantidades.
 - El inventario se filtra en memoria: alcanza para miles de variantes, no para decenas de miles.
-- El stock en lote se aplica variante por variante; si una falla, el panel dice cuál.
 - Una imagen subida en un formulario que después se cancela queda guardada en Storage.
 
 ## Responsables

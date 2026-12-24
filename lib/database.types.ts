@@ -576,6 +576,9 @@ isOneToOne: false
             "adjust_stock":
 { Args: { "p_mode": string,"p_quantity": number,"p_reason": string,"p_variant_id": string }; Returns: number
                            },
+"adjust_stock_many":
+{ Args: { "p_entries": Json,"p_mode": string,"p_reason": string }; Returns: undefined
+                           },
 "admin_dashboard":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

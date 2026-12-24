@@ -6,7 +6,7 @@ import { uploadImage } from "@/lib/admin/upload-action";
 
 const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 
-/** Reduce a maxSide px y convierte a WebP en el navegador. Descarta metadatos (ubicación incluida). */
+/** Reduce a maxSide px y convierte a WebP (JPG en Safari) en el navegador. Descarta metadatos (ubicación incluida). */
 export async function shrinkImage(file: File, maxSide = 1800): Promise<File> {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -16,8 +16,11 @@ export async function shrinkImage(file: File, maxSide = 1800): Promise<File> {
     canvas.height = Math.round(bmp.height * k);
     canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
     bmp.close();
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.85));
-    return blob ? new File([blob], "imagen.webp", { type: blob.type }) : file;
+    const encode = (type: string) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.85));
+    let blob = await encode("image/webp");
+    // Safari no codifica WebP y devuelve un PNG, que en una foto pesa varios MB. Un PNG original se deja así: puede tener transparencia.
+    if (blob?.type === "image/png" && file.type !== "image/png") blob = await encode("image/jpeg");
+    return blob ? new File([blob], `imagen.${blob.type.split("/")[1]}`, { type: blob.type }) : file;
   } catch {
     return file; // el servidor valida y rechaza si no es una imagen
   }

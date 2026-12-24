@@ -116,3 +116,23 @@ test("frena la prueba de contraseñas por visitante", async ({ page }) => {
     await expect(page.getByText(i < 10 ? "Email o contraseña incorrectos." : "Demasiados intentos.", { exact: false }).first()).toBeVisible();
   }
 });
+
+test("sube la foto de un producto, reducida y en un formato liviano", async ({ page, shop, admin }) => {
+  await login(page, admin);
+  await page.goto(`/admin/productos/${shop.productId}`);
+  // Foto grande con ruido: como PNG superaría el máximo, igual que una foto real.
+  const photo = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    c.width = 2400; c.height = 3000;
+    const g = c.getContext("2d")!, d = g.createImageData(c.width, c.height);
+    for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : 90 + Math.random() * 60;
+    g.putImageData(d, 0, 0);
+    return c.toDataURL("image/jpeg", 0.6).split(",")[1]!;
+  });
+  await page.locator("input[type=file]").first().setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: Buffer.from(photo, "base64") });
+  const uploaded = async () => (await db.from("product_images").select("storage_path").eq("product_id", shop.productId).not("storage_path", "is", null)).data!;
+  await expect.poll(async () => (await uploaded()).length, { timeout: 20_000 }).toBe(1);
+  const path = (await uploaded())[0]!.storage_path!;
+  expect(path).toMatch(/\.(webp|jpg)$/);
+  await db.storage.from("media").remove([path]);
+});

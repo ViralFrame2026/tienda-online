@@ -141,22 +141,12 @@ export async function deleteVariant(rawId: string) {
   });
 }
 
-/** Ajusta el stock de una o varias variantes con un único motivo. Cada una queda registrada como movimiento. */
+/** Ajusta el stock de una o varias variantes con un único motivo: se aplican todas o ninguna. Cada una queda registrada como movimiento. */
 export async function adjustStock(raw: unknown) {
   return staffAction("admin", async (db) => {
     const { mode, reason, entries } = stockSchema.parse(raw);
-    const current = new Map(must(await db.from("product_variants").select("id,sku,stock").in("id", entries.map((e) => e.variantId)))!.map((v) => [v.id, v]));
-    // Se revisa todo antes de tocar nada; la función de la base vuelve a comprobarlo con bloqueo.
-    for (const e of entries) {
-      const v = current.get(e.variantId);
-      if (!v) throw new UserError("Una de las variantes ya no existe. Actualizá la página.");
-      if ((mode === "set" ? 0 : v.stock) + e.quantity < 0) throw new UserError(`${v.sku}: el stock no puede quedar en negativo.`);
-    }
-    const failed: string[] = [];
-    for (const e of entries) {
-      const { error } = await db.rpc("adjust_stock", { p_variant_id: e.variantId, p_mode: mode, p_quantity: e.quantity, p_reason: reason });
-      if (error) failed.push(current.get(e.variantId)!.sku);
-    }
-    if (failed.length) throw new UserError(`No se pudo ajustar: ${failed.join(", ")}. El resto se guardó. Revisá el stock actual antes de reintentar.`);
+    const res = await db.rpc("adjust_stock_many", { p_entries: entries.map((e) => ({ variant_id: e.variantId, quantity: e.quantity })), p_mode: mode, p_reason: reason });
+    if (res.error?.message === "NEGATIVE_STOCK" && res.error.details) throw new UserError(`${res.error.details}: el stock no puede quedar en negativo. No se cambió nada.`);
+    must(res);
   });
 }
