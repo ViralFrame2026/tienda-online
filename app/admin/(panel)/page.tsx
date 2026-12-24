@@ -50,7 +50,7 @@ async function Summary({ admin }: { admin: boolean }) {
   const more = (href: string, text: string) => <Link href={href} className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline">{text}<ChevronRight aria-hidden className="size-4" /></Link>;
   return (
     <div className="grid gap-5">
-      {d.has_demo && <Notice>Hay productos de demostración cargados y sus pedidos también suman en este resumen. {admin ? <Link href="/admin/configuracion#demo">Ocultalos o borralos</Link> : "Un administrador puede borrarlos"} antes de empezar a vender.</Notice>}
+      {d.has_demo && <Notice>Hay productos de demostración cargados. Sus pedidos aparecen en la lista, pero no suman en ventas ni ingresos. {admin ? <Link href="/admin/configuracion#demo">Ocultalos o borralos</Link> : "Un administrador puede borrarlos"} antes de empezar a vender.</Notice>}
 
       {n("pending") > 0 && (
         <Link href="/admin/pedidos?estado=pending" className="flex items-center justify-between gap-4 rounded-ui bg-ink px-5 py-4 text-on-ink">

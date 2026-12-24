@@ -1,5 +1,5 @@
 "use client";
-import { Boxes, ClipboardList, ExternalLink, FileText, FolderTree, Gauge, Layers, LogOut, Mail, Menu, Palette, Percent, Ruler, Settings, Shapes, Shirt, Star, Tag, Undo2, Users } from "lucide-react";
+import { Boxes, ClipboardList, ExternalLink, FileText, FolderTree, Gauge, KeyRound, Layers, LogOut, Mail, Menu, Palette, Percent, Ruler, Settings, Shapes, Shirt, Star, Tag, Undo2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -49,6 +49,7 @@ export function AdminNav({ role, name, brand }: { role: Role; name: string; bran
   const footer = (
     <div className="grid gap-1 text-sm">
       <Link href="/" target="_blank" className="flex min-h-10 items-center gap-3 rounded-ui px-3 font-medium hover:bg-mist"><ExternalLink aria-hidden className="size-4" />Ver tienda</Link>
+      <Link href="/admin/usuarios/mi-cuenta" onClick={() => setOpen(false)} className="flex min-h-10 items-center gap-3 rounded-ui px-3 font-medium hover:bg-mist"><KeyRound aria-hidden className="size-4" />Mi contraseña</Link>
       <form action={signOut}><button className="flex min-h-10 w-full items-center gap-3 rounded-ui px-3 font-medium hover:bg-mist"><LogOut aria-hidden className="size-4" />Cerrar sesión</button></form>
       <p className="truncate px-3 pt-2 text-xs text-graphite" title={name}>{name} · {role === "admin" ? "Administrador" : "Empleado"}</p>
     </div>

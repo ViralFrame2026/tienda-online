@@ -148,7 +148,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 <li key={h.id} className="relative">
                   <span aria-hidden className={`absolute top-1.5 -left-[1.4rem] size-2.5 rounded-full border-2 border-paper ${h.event === "status" ? "bg-ink" : "bg-field"}`} />
                   <p className="font-medium">{h.event === "status" ? (h.from_status ? `${label(h.from_status)} → ${label(h.to_status)}` : label(h.to_status)) : h.event === "payment" ? "Pago" : h.event === "edit" ? "Edición" : "Nota"}</p>
-                  {h.note && <p className="break-words whitespace-pre-line">{h.event === "payment" ? h.note.replace(/\$(\d+)/, (_, n) => formatARS(Number(n))) : h.note}</p>}
+                  {h.note && <p className="break-words whitespace-pre-line">{h.note}</p>}
                   <p className="nums text-xs text-graphite">{formatDateTime(h.created_at)}{who(h.author) && ` · ${who(h.author)}`}</p>
                 </li>
               ))}

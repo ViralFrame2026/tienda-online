@@ -303,14 +303,21 @@ begin
     update public.orders set payment_status = 'unpaid', payment_method = '', paid_amount = null, paid_at = null where id = o.id;
   end if;
   insert into public.order_status_history (order_id, event, note, changed_by) values (o.id, 'payment',
-    case when p_paid then format('Pago recibido: $%s (%s)', p_amount, trim(p_method)) else 'Pago anulado' end, auth.uid());
+    case when p_paid then format('Pago recibido: $%s (%s)', replace(to_char(p_amount, 'FM999,999,999,999'), ',', '.'), trim(p_method)) else 'Pago anulado' end, auth.uid());
 end $$;
 
 -- Datos administrativos. No toca artículos, precios ni estado. Claves ausentes no se modifican.
 create function public.update_order_details(p_order_id uuid, p jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
+declare changed text;
 begin
   perform private.require_staff();
+  select string_agg(l.label, ', ' order by l.n) into changed
+    from (values (1, 'customer_name', 'nombre'), (2, 'customer_phone', 'teléfono'), (3, 'address', 'dirección'), (4, 'locality', 'localidad'),
+      (5, 'postal_code', 'código postal'), (6, 'delivery_method', 'entrega'), (7, 'shipping_cost', 'costo de envío'),
+      (8, 'shipping_carrier', 'transporte'), (9, 'tracking_code', 'seguimiento'), (10, 'admin_notes', 'notas')) l(n, k, label)
+    left join public.orders o on o.id = p_order_id left join public.customer_addresses a on a.order_id = p_order_id
+    where p ? l.k and p->>l.k is distinct from coalesce(to_jsonb(o)->>l.k, to_jsonb(a)->>l.k, '');
   update public.orders set
     customer_name = coalesce(p->>'customer_name', customer_name), customer_phone = coalesce(p->>'customer_phone', customer_phone),
     delivery_method = coalesce(p->>'delivery_method', delivery_method), shipping_cost = coalesce((p->>'shipping_cost')::int, shipping_cost),
@@ -322,8 +329,9 @@ begin
     values (p_order_id, coalesce(p->>'address', ''), coalesce(p->>'locality', ''), coalesce(p->>'postal_code', ''))
     on conflict (order_id) do update set address = coalesce(p->>'address', a.address),
       locality = coalesce(p->>'locality', a.locality), postal_code = coalesce(p->>'postal_code', a.postal_code);
-  insert into public.order_status_history (order_id, event, note, changed_by)
-    values (p_order_id, 'edit', 'Datos administrativos actualizados', auth.uid());
+  if changed is not null then
+    insert into public.order_status_history (order_id, event, note, changed_by) values (p_order_id, 'edit', 'Se actualizó: ' || changed, auth.uid());
+  end if;
 end $$;
 
 -- ───────── Inventario ─────────
@@ -431,9 +439,9 @@ begin
   perform private.require_staff();
   return jsonb_build_object(
     'orders_by_status', (select coalesce(jsonb_object_agg(status, n), '{}') from (select status, count(*) n from public.orders group by status) x),
-    'confirmed_sales_count', (select count(*) from public.orders where status not in ('pending', 'cancelled')),
-    'confirmed_sales_total', (select coalesce(sum(total), 0) from public.orders where status not in ('pending', 'cancelled')),
-    'revenue_registered', (select coalesce(sum(paid_amount), 0) from public.orders where payment_status = 'paid' and status <> 'cancelled'),
+    'confirmed_sales_count', (select count(*) from public.orders where not is_demo and status not in ('pending', 'cancelled')),
+    'confirmed_sales_total', (select coalesce(sum(total), 0) from public.orders where not is_demo and status not in ('pending', 'cancelled')),
+    'revenue_registered', (select coalesce(sum(paid_amount), 0) from public.orders where not is_demo and payment_status = 'paid' and status <> 'cancelled'),
     'products_published', (select count(*) from public.products where status = 'published'),
     'products_out_of_stock', (select count(*) from public.products p where p.status = 'published' and not p.is_upcoming
       and not exists (select 1 from public.product_variants v where v.product_id = p.id and v.is_active and v.stock > 0)),
@@ -447,10 +455,10 @@ begin
     'recent_orders', (select coalesce(jsonb_agg(x), '[]') from (select id, code, status, payment_status, customer_name, total, created_at, is_demo
         from public.orders order by created_at desc limit 8) x),
     'top_products', (select coalesce(jsonb_agg(x), '[]') from (select id, name, sold_count from public.products
-        where sold_count > 0 order by sold_count desc, name limit 6) x),
+        where sold_count > 0 and not is_demo order by sold_count desc, name limit 6) x),
     'sales_by_day', (select coalesce(jsonb_agg(x order by x.day), '[]') from (select d::date as day, coalesce(sum(o.total), 0) as total, count(o.id) as orders
         from generate_series((now() at time zone 'America/Argentina/Buenos_Aires')::date - 29, (now() at time zone 'America/Argentina/Buenos_Aires')::date, interval '1 day') d
-        left join public.orders o on (o.confirmed_at at time zone 'America/Argentina/Buenos_Aires')::date = d::date and o.status <> 'cancelled'
+        left join public.orders o on (o.confirmed_at at time zone 'America/Argentina/Buenos_Aires')::date = d::date and o.status <> 'cancelled' and not o.is_demo
         group by d) x),
     'has_demo', exists (select 1 from public.products where is_demo));
 end $$;
