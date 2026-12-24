@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Declarado a mano: sin esto, las subidas que no vienen de GitHub publican .next sin las funciones de Next.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

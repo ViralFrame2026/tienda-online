@@ -44,6 +44,10 @@ const nextConfig: NextConfig = {
           ...(isLocal ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
         ],
       },
+      // Next envía «stale-while-revalidate» también al navegador, y Firefox mostraría precios viejos. Netlify y Vercel ya lo resuelven en su CDN.
+      ...(dev || process.env.NETLIFY || process.env.VERCEL
+        ? []
+        : [{ source: "/((?!_next/|demo/|admin|pedido).*)", headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }] }]),
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
     ];
   },
