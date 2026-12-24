@@ -5,6 +5,7 @@ const VARIANTS = {
   accent: "bg-accent text-on-accent hover:brightness-90",
   outline: "border border-ink bg-transparent text-ink hover:bg-ink hover:text-on-ink",
   ghost: "text-ink hover:bg-mist",
+  "ghost-danger": "text-danger hover:bg-mist",
   danger: "border border-danger text-danger hover:bg-danger hover:text-white",
 } as const;
 const SIZES = { sm: "min-h-9 px-3 text-sm", md: "min-h-11 px-5 text-sm", lg: "min-h-13 px-7 text-base" } as const;

@@ -23,6 +23,9 @@ const DB_ERRORS: Record<string, string> = {
   NEGATIVE_STOCK: "El stock no puede quedar en negativo.",
   INVALID_QUANTITY: "Cantidad inválida.",
   INVALID_PAYMENT: "Completá el importe y el medio de pago.",
+  VARIANT_NOT_FOUND: "La variante ya no existe. Actualizá la página.",
+  PRODUCT_NOT_FOUND: "El producto ya no existe. Actualizá la página.",
+  USER_NOT_FOUND: "El usuario ya no existe. Actualizá la página.",
   LAST_ADMIN: "Tiene que quedar al menos un administrador activo.",
 };
 
