@@ -61,20 +61,19 @@ test("ciclo de venta: del pedido web a la confirmación, el pago y la cancelaci�
   expect((await db.from("inventory_movements").select("type,quantity").eq("order_id", id).order("id")).data).toEqual([{ type: "sale", quantity: -3 }, { type: "cancellation", quantity: 3 }]);
 });
 
-test("cambiar un precio en el panel actualiza la tienda", async ({ page, shop, admin }) => {
+test("cambiar un precio en el panel actualiza la tienda", async ({ page, context, shop, admin }) => {
   await page.goto(`/producto/${shop.slug}`);
   await expect(page.getByText("$20.000").filter({ visible: true }).first()).toBeVisible();
   await login(page, admin);
   await page.goto(`/admin/productos/${shop.productId}`);
   await page.getByLabel(/^Precio promocional/).fill("18.500");
-  // Tras guardar, el panel vuelve a pedir sus datos: irse antes cortaría ese pedido.
-  const refreshed = page.waitForResponse((r) => r.request().method() === "GET" && r.url().includes(`/admin/productos/${shop.productId}?_rsc=`));
   await page.getByRole("button", { name: /^Guardar/ }).first().click();
   await expect.poll(async () => (await db.from("products").select("sale_price").eq("id", shop.productId).single()).data!.sale_price).toBe(18500);
   await expect(page.getByText("Cambios guardados").filter({ visible: true }).first()).toBeVisible();
-  await (await refreshed).finished();
-  await page.goto(`/producto/${shop.slug}`);
-  await expect(page.getByText("$18.500").filter({ visible: true }).first()).toBeVisible();
+  // En otra pestaña, como un cliente: comparte la caché del navegador y no interrumpe al panel, que se está actualizando.
+  const visitor = await context.newPage();
+  await visitor.goto(`/producto/${shop.slug}`);
+  await expect(visitor.getByText("$18.500").filter({ visible: true }).first()).toBeVisible();
 });
 
 test("el empleado no accede a secciones de administrador", async ({ page, employee }) => {
