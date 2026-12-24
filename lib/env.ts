@@ -14,3 +14,6 @@ export function siteUrl(): string {
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
   return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
+
+/** La sesión solo se usa en el servidor: ningún script de la página puede leerla. */
+export const SESSION_COOKIE = { httpOnly: true, sameSite: "lax", path: "/", secure: siteUrl().startsWith("https://") } as const;

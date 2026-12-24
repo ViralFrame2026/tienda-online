@@ -17,6 +17,7 @@ const DB_ERRORS: Record<string, string> = {
   ORDER_ALREADY_CANCELLED: "El pedido ya estaba cancelado.",
   INVALID_TRANSITION: "Ese cambio de estado no es posible.",
   INSUFFICIENT_STOCK: "No hay stock suficiente",
+  COUPON_EXHAUSTED: "El cupón de este pedido ya llegó a su máximo de usos. Para respetar el descuento, un administrador puede subir el máximo en Cupones; si no, cancelá el pedido.",
   VARIANT_DELETED: "Una variante del pedido ya no existe. Cancelá el pedido y armá uno nuevo.",
   VARIANT_IN_USE: "Tiene pedidos en curso. Desactivala o archivá el producto en lugar de eliminarlo.",
   REASON_REQUIRED: "Indicá un motivo (mínimo 3 letras).",
@@ -59,7 +60,8 @@ export function must<T>(res: { data: T; error: { message: string; code?: string;
 export async function staffAction<T>(role: "admin" | "staff", fn: (db: SessionDb, staff: Staff) => Promise<T>): Promise<ActionResult<T>> {
   try {
     const staff = await getStaff();
-    if (!staff || (role === "admin" && staff.role !== "admin")) return { ok: false, error: DB_ERRORS.NOT_AUTHORIZED! };
+    if (!staff) return { ok: false, error: "Tu sesión venció. Ingresá de nuevo en otra pestaña y volvé a intentar: lo que escribiste sigue acá." };
+    if (role === "admin" && staff.role !== "admin") return { ok: false, error: DB_ERRORS.NOT_AUTHORIZED! };
     const data = await fn(await sessionClient(), staff);
     updateTag(STORE_TAG);
     return { ok: true, data };

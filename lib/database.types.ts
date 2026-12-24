@@ -582,6 +582,9 @@ isOneToOne: false
 "advance_order":
 { Args: { "p_note"?: string,"p_order_id": string,"p_status": string }; Returns: undefined
                            },
+"allow_login":
+{ Args: { "p_client": string }; Returns: boolean
+                           },
 "cancel_order":
 { Args: { "p_order_id": string,"p_reason": string,"p_restore_stock"?: boolean }; Returns: undefined
                            },
@@ -589,7 +592,7 @@ isOneToOne: false
 { Args: { "p_note"?: string,"p_order_id": string }; Returns: undefined
                            },
 "create_order":
-{ Args: { "p_client": string,"p_coupon": string,"p_customer": Json,"p_idempotency_key": string,"p_items": Json }; Returns: Json
+{ Args: { "p_client": string,"p_coupon": string,"p_customer": Json,"p_expected_total"?: number,"p_idempotency_key": string,"p_items": Json }; Returns: Json
                            },
 "delete_demo_data":
 { Args: Record<PropertyKey, never>; Returns: Json

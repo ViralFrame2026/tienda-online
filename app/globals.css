@@ -26,7 +26,7 @@
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @layer base {
-  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  html { scroll-padding-top: 6rem; background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
   button, [role="button"], select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
@@ -57,7 +57,6 @@ dialog[open].dialog-pop { animation: pop 0.2s var(--ease-out-soft); }
 /* ───────── Tienda ───────── */
 /* La barra de compra móvil ocupa el borde inferior: el botón de WhatsApp y el pie se corren para no quedar tapados. */
 @media (width < 48rem) {
-  body:has([data-buybar]) .wa-float { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
   body:has([data-buybar]) .store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 .no-scrollbar { scrollbar-width: none; }

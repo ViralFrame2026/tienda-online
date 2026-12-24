@@ -1,10 +1,9 @@
-import { ChevronRight, KeyRound } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SalesChart, type SalesDay } from "@/components/admin/ops/sales-chart";
 import { LoadingPanel, Notice } from "@/components/admin/ops/ui";
 import { Badge, Card, PageHeader, StatusBadge } from "@/components/admin/ui";
-import { buttonClass } from "@/components/ui/button";
 import { must } from "@/lib/action";
 import { param, type SearchParams } from "@/lib/admin/ops-utils";
 import { requireStaff } from "@/lib/auth";
@@ -27,7 +26,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const denied = param((await searchParams).denegado) === "1";
   return (
     <>
-      <PageHeader title="Resumen" description={`Hola, ${staff.name}.`} actions={<Link href="/admin/usuarios/mi-cuenta" className={buttonClass({ variant: "outline" })}><KeyRound aria-hidden className="size-4" />Mi contraseña</Link>} />
+      <PageHeader title="Resumen" description={`Hola, ${staff.name}.`} />
       {denied && <div role="alert"><Notice tone="danger" className="mb-5">No tenés permiso para entrar a esa sección. Si la necesitás, pedile acceso a un administrador.</Notice></div>}
       <Suspense fallback={<LoadingPanel />}><Summary admin={staff.role === "admin"} /></Suspense>
     </>

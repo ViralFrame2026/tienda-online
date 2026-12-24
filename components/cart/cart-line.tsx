@@ -33,7 +33,7 @@ export function CartLine({ item, issue, onNavigate, allowVariantChange = false }
         </div>
         {issue ? (
           <div role="alert" className="flex flex-wrap items-center gap-x-3 text-sm font-medium text-danger">
-            <span>{issue.code === "INSUFFICIENT_STOCK" ? `Quedan ${issue.available} y pediste ${item.quantity}.` : issue.code === "OUT_OF_STOCK" ? "Se agotó esta variante." : "Ya no está disponible."}</span>
+            <span>{issue.code === "INSUFFICIENT_STOCK" ? `Quedan ${issue.available} y pediste ${item.quantity}.` : issue.code === "OUT_OF_STOCK" ? "Se agotó esta variante." : issue.code === "DEMO" ? "Es de demostración: no se puede pedir junto con productos reales." : "Ya no está disponible."}</span>
             <button type="button" className="min-h-8 underline underline-offset-4" onClick={() => (blocked ? remove(item.variantId) : setQuantity(item.variantId, issue.available))}>{blocked ? "Quitar del carrito" : `Llevar ${issue.available}`}</button>
           </div>
         ) : null}

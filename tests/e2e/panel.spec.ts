@@ -92,3 +92,27 @@ test("todas las secciones del panel cargan sin desbordar", async ({ page, admin 
     expect(await horizontalOverflow(page), p).toBeLessThanOrEqual(0);
   }
 });
+
+test("si la sesión vence mientras se edita, lo explica y permite retomar", async ({ page, context, shop, admin }) => {
+  await login(page, admin);
+  const session = await context.cookies();
+  expect(session.filter((c) => c.name.startsWith("sb-")).every((c) => c.httpOnly)).toBe(true);
+  await page.goto(`/admin/productos/${shop.productId}`);
+  await page.getByLabel(/^Precio promocional/).fill("17.000");
+  await context.clearCookies();
+  await page.getByRole("button", { name: /^Guardar/ }).first().click();
+  await expect(page.getByText("Tu sesión venció.", { exact: false }).filter({ visible: true }).first()).toBeVisible();
+  await context.addCookies(session); // ingresó en otra pestaña
+  await page.getByRole("button", { name: /^Guardar/ }).first().click();
+  await expect.poll(async () => (await db.from("products").select("sale_price").eq("id", shop.productId).single()).data!.sale_price).toBe(17000);
+});
+
+test("frena la prueba de contraseñas por visitante", async ({ page }) => {
+  for (let i = 0; i < 11; i++) {
+    await page.goto("/admin/login");
+    await page.getByLabel(/Email/).fill("nadie@test.local");
+    await page.getByLabel(/Contraseña/).fill(`incorrecta-${i}`);
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page.getByText(i < 10 ? "Email o contraseña incorrectos." : "Demasiados intentos.", { exact: false }).first()).toBeVisible();
+  }
+});

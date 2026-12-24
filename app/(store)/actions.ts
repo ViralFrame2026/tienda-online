@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { clientId } from "@/lib/client-id";
 import { MAX_CART_LINES } from "@/lib/domain";
+import { formatARS } from "@/lib/format";
 import { getPublicOrder } from "@/lib/order-view";
 import { serviceClient } from "@/lib/supabase/service";
 
@@ -17,7 +18,7 @@ export type QuoteLine = {
   variant_id: string; product_id: string; name: string; slug: string; design: string; color: string; color_hex: string; size: string; sku: string; image_url: string | null;
   unit_price: number; list_price: number; quantity: number; stock: number; line_total: number; is_demo: boolean;
 };
-export type QuoteIssue = { variant_id: string; code: "UNAVAILABLE" | "UPCOMING" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK"; available: number };
+export type QuoteIssue = { variant_id: string; code: "UNAVAILABLE" | "UPCOMING" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK" | "DEMO"; available: number };
 export type Quote = {
   lines: QuoteLine[]; issues: QuoteIssue[]; subtotal: number; discount: number; total: number; has_demo: boolean;
   coupon: { code: string; valid: boolean; reason?: "INVALID" | "MIN_SUBTOTAL" | "RATE_LIMITED"; min_subtotal?: number } | null;
@@ -33,14 +34,15 @@ export async function quoteCart(items: { variantId: string; quantity: number }[]
 
 export type OrderResult = { ok: true; code: string; token: string; whatsappUrl: string | null } | { ok: false; error: string; quote?: Quote };
 
-export async function createOrder(input: { items: { variantId: string; quantity: number }[]; customer: CustomerInput; coupon?: string; idempotencyKey: string }): Promise<OrderResult> {
+export async function createOrder(input: { items: { variantId: string; quantity: number }[]; customer: CustomerInput; coupon?: string; idempotencyKey: string; expectedTotal: number }): Promise<OrderResult> {
   const items = Items.safeParse(input?.items);
   const customer = Customer.safeParse(input?.customer);
   const key = z.uuid().safeParse(input?.idempotencyKey);
-  if (!items.success) return { ok: false, error: "El carrito está vacío o tiene cantidades inválidas." };
+  const expected = z.number().int().min(0).max(2_000_000_000).safeParse(input?.expectedTotal);
+  if (!items.success || !expected.success) return { ok: false, error: "El carrito está vacío o tiene cantidades inválidas." };
   if (!customer.success || !key.success) return { ok: false, error: "Revisá los datos: alguno es demasiado largo." };
   const { data, error } = await serviceClient().rpc("create_order", {
-    p_items: toDb(items.data), p_customer: customer.data, p_coupon: String(input.coupon ?? "").slice(0, 30), p_idempotency_key: key.data, p_client: await clientId(),
+    p_items: toDb(items.data), p_customer: customer.data, p_coupon: String(input.coupon ?? "").slice(0, 30), p_idempotency_key: key.data, p_client: await clientId(), p_expected_total: expected.data,
   });
   if (error) { console.error("[order]", error.code, error.message); return { ok: false, error: "No pudimos registrar el pedido. Probá de nuevo en un momento." }; }
   const r = data as unknown as { ok: boolean; error?: string; code: string; token: string; cart?: Quote };
@@ -51,8 +53,9 @@ export async function createOrder(input: { items: { variantId: string; quantity:
   }
   const messages: Record<string, string> = {
     CART_CHANGED: "Cambió la disponibilidad de algún producto. Revisá el carrito antes de continuar.",
+    PRICE_CHANGED: r.cart ? `Cambió el precio: el total era ${formatARS(expected.data)} y ahora es ${formatARS(r.cart.total)}. Si estás de acuerdo, tocá de nuevo para finalizar.` : "",
     COUPON_INVALID: "El cupón ya no es válido para este carrito.",
-    RATE_LIMITED: "Generaste muchos pedidos seguidos. Esperá un rato o escribinos por WhatsApp.",
+    RATE_LIMITED: "Hiciste muchos intentos seguidos. Esperá un rato o escribinos por WhatsApp.",
   };
   return { ok: false, error: messages[r.error ?? ""] ?? "No pudimos registrar el pedido.", quote: r.cart };
 }

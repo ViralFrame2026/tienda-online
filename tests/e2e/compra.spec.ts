@@ -78,3 +78,33 @@ test("precio y stock se revalidan: un carrito manipulado no cambia lo que se cob
   await page.getByRole("button", { name: "Llevar 1" }).click();
   await expect(page.getByTestId("cart-total")).toHaveText("$20.000");
 });
+
+test("si el precio cambia con el carrito abierto, avisa antes de crear el pedido", async ({ page, context, shop }) => {
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
+  await addToCart(page, shop);
+  await page.goto("/carrito");
+  await expect(page.getByTestId("cart-total")).toHaveText("$20.000");
+  await expect(page.getByRole("button", { name: finish })).toBeEnabled();
+  await db.from("products").update({ sale_price: 23000 }).eq("id", shop.productId);
+  await page.getByRole("button", { name: finish }).click();
+  await expect(page.getByText("el total era $20.000 y ahora es $23.000", { exact: false })).toBeVisible();
+  await expect(page.getByTestId("cart-total")).toHaveText("$23.000");
+  expect((await db.from("order_items").select("id").eq("product_id", shop.productId)).data).toHaveLength(0);
+  await page.getByRole("button", { name: finish }).click();
+  await page.waitForURL(/\/pedido\//);
+  // El título no queda tapado por el encabezado fijo.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const [title, header] = await Promise.all([page.getByRole("heading", { level: 1 }).boundingBox(), page.getByRole("banner").boundingBox()]);
+  expect(title!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
+});
+
+test("un producto de demostración no se puede pedir junto con uno real", async ({ page, shop }) => {
+  await addToCart(page, shop);
+  await page.goto("/producto/gorra-urban");
+  await page.getByRole("button", { name: "Agregar al carrito" }).filter({ visible: true }).first().click();
+  await page.goto("/carrito");
+  await expect(page.getByText("no se puede pedir junto con productos reales", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: finish })).toBeDisabled();
+  await page.getByRole("button", { name: "Quitar del carrito" }).click();
+  await expect(page.getByRole("button", { name: finish })).toBeEnabled();
+});

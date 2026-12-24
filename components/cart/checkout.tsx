@@ -67,7 +67,7 @@ export function Checkout({ deliveryMethods, shippingSummary }: { deliveryMethods
     if (tab) tab.opener = null;
     start(async () => {
       try {
-        const res = await createOrder({ items: lines, customer, coupon, idempotencyKey: attempt.current.key });
+        const res = await createOrder({ items: lines, customer, coupon, idempotencyKey: attempt.current.key, expectedTotal: data?.total ?? subtotal });
         if (!res.ok) {
           tab?.close();
           setError(res.error);

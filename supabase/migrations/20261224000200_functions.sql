@@ -61,12 +61,12 @@ begin
 end $$;
 
 -- Recalcula el carrito con datos actuales. p_items: [{variant_id, quantity}]
--- issues.code: UNAVAILABLE | UPCOMING | OUT_OF_STOCK | INSUFFICIENT_STOCK
+-- issues.code: UNAVAILABLE | UPCOMING | OUT_OF_STOCK | INSUFFICIENT_STOCK | DEMO (no se mezcla con mercadería real)
 create function private.price_cart(p_items jsonb, p_coupon text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
   it record; v record; lines jsonb := '[]'; issues jsonb := '[]';
-  subtotal bigint := 0; disc bigint := 0; c public.coupons; coupon jsonb := null; has_demo boolean := false;
+  subtotal bigint := 0; disc bigint := 0; c public.coupons; coupon jsonb := null; has_demo boolean := false; has_real boolean := false;
 begin
   if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) > 60 then
     raise exception 'INVALID_ITEMS';
@@ -103,12 +103,19 @@ begin
       issues := issues || jsonb_build_object('variant_id', it.variant_id, 'code', 'INSUFFICIENT_STOCK', 'available', v.stock);
     end if;
     has_demo := has_demo or v.is_demo;
+    has_real := has_real or not v.is_demo;
     subtotal := subtotal + v.unit_price::bigint * it.quantity;
     lines := lines || jsonb_build_object('variant_id', v.variant_id, 'product_id', v.product_id, 'name', v.name, 'slug', v.slug,
       'design', v.design, 'color', v.color, 'color_hex', v.color_hex, 'size', v.size, 'sku', v.sku, 'image_url', v.image_url,
       'unit_price', v.unit_price, 'list_price', v.list_price, 'quantity', it.quantity, 'stock', v.stock,
       'line_total', v.unit_price::bigint * it.quantity, 'is_demo', v.is_demo);
   end loop;
+  -- Un pedido mixto se borraría junto con la demostración y perdería una venta real.
+  if has_demo and has_real then
+    select issues || coalesce(jsonb_agg(jsonb_build_object('variant_id', l.value->>'variant_id', 'code', 'DEMO', 'available', 0)), '[]') into issues
+      from jsonb_array_elements(lines) l where (l.value->>'is_demo')::boolean
+        and not exists (select 1 from jsonb_array_elements(issues) i where i.value->>'variant_id' = l.value->>'variant_id');
+  end if;
   if subtotal > 2000000000 then raise exception 'INVALID_QUANTITY'; end if;
 
   if coalesce(trim(p_coupon), '') <> '' then
@@ -146,7 +153,8 @@ begin
 end $$;
 
 -- ───────── Alta de pedido (solo service_role, desde el servidor) ─────────
-create function public.create_order(p_items jsonb, p_customer jsonb, p_coupon text, p_idempotency_key uuid, p_client text)
+-- p_expected_total: el total que vio el cliente. Si cambió, no se crea el pedido y se devuelve el carrito actualizado.
+create function public.create_order(p_items jsonb, p_customer jsonb, p_coupon text, p_idempotency_key uuid, p_client text, p_expected_total int default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare o public.orders; cart jsonb; new_code text;
 begin
@@ -158,12 +166,19 @@ begin
   if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
     return jsonb_build_object('ok', false, 'error', 'EMPTY_CART');
   end if;
+  -- Mismo contador que quote_cart: sin esto se podrían adivinar cupones por acá.
+  if coalesce(trim(p_coupon), '') <> '' and not private.hit_rate_limit('coupon:' || coalesce(p_client, 'unknown'), 40, 600) then
+    return jsonb_build_object('ok', false, 'error', 'RATE_LIMITED');
+  end if;
   cart := private.price_cart(p_items, p_coupon);
   if jsonb_array_length(cart->'issues') > 0 then
     return jsonb_build_object('ok', false, 'error', 'CART_CHANGED', 'cart', cart #- '{coupon,id}');
   end if;
   if coalesce(trim(p_coupon), '') <> '' and not coalesce((cart->'coupon'->>'valid')::boolean, false) then
     return jsonb_build_object('ok', false, 'error', 'COUPON_INVALID', 'cart', cart);
+  end if;
+  if p_expected_total is not null and p_expected_total <> (cart->>'total')::bigint then
+    return jsonb_build_object('ok', false, 'error', 'PRICE_CHANGED', 'cart', cart #- '{coupon,id}');
   end if;
   if not private.hit_rate_limit('order:' || coalesce(p_client, 'unknown'), 15, 3600) then
     return jsonb_build_object('ok', false, 'error', 'RATE_LIMITED');
@@ -233,7 +248,11 @@ begin
   end loop;
   update public.products p set sold_count = p.sold_count + x.q
     from (select product_id, sum(quantity)::int as q from public.order_items where order_id = o.id group by product_id) x where p.id = x.product_id;
-  if o.coupon_id is not null then update public.coupons set used_count = used_count + 1 where id = o.coupon_id; end if;
+  if o.coupon_id is not null then
+    -- El máximo se controla al confirmar: varios pedidos pendientes pueden traer el mismo cupón.
+    update public.coupons set used_count = used_count + 1 where id = o.coupon_id and (max_uses is null or used_count < max_uses);
+    if not found and exists (select 1 from public.coupons where id = o.coupon_id) then raise exception 'COUPON_EXHAUSTED'; end if;
+  end if;
   update public.orders set status = 'confirmed', stock_deducted = true, confirmed_at = now(), confirmed_by = auth.uid() where id = o.id;
   insert into public.order_status_history (order_id, from_status, to_status, note, changed_by)
     values (o.id, o.status, 'confirmed', coalesce(p_note, ''), auth.uid());
@@ -415,6 +434,10 @@ begin
 end $$;
 
 -- ───────── Formularios públicos (service_role) ─────────
+-- Freno a la prueba de contraseñas por visitante. No bloquea la cuenta: nadie puede dejar afuera al dueño.
+create function public.allow_login(p_client text) returns boolean
+language sql security definer set search_path = '' as $$ select private.hit_rate_limit('login:' || p_client, 10, 900) $$;
+
 create function public.subscribe_newsletter(p_email text, p_client text) returns text
 language plpgsql security definer set search_path = '' as $$
 begin

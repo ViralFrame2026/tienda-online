@@ -17,7 +17,7 @@ Si alguien deja el equipo, desactivalo en **Usuarios**: pierde el acceso en el m
 2. **Páginas:** revisá cada texto. Las políticas son una base redactada según la normativa argentina, no asesoramiento legal: hacelas revisar por un profesional.
 3. **Medidas:** reemplazá las tablas de ejemplo por las reales y destildá **Son medidas de ejemplo**.
 4. **Productos:** cargá los tuyos.
-5. **Configuración → Datos de demostración:** borralos. También elimina los pedidos de prueba que los incluyan.
+5. **Configuración → Datos de demostración:** borralos. También elimina sus pedidos de prueba. La tienda no deja mezclar demostración y mercadería real en un mismo pedido, así que tus ventas no se tocan.
 
 ## Crear un producto
 
@@ -36,7 +36,7 @@ Un producto con pedidos en curso no se puede eliminar: archivalo.
 - Escribí los importes en pesos, sin centavos: `25000` o `25.000`.
 - **Precio promocional** debe ser menor al de lista. **% de descuento** lo calcula por vos. Podés ponerle fecha de inicio y fin.
 - Con una promoción vigente, el producto entra solo en **Ofertas**. Si lo marcás como **Nuevo**, entra en **Nuevos ingresos**.
-- **Cupones:** porcentaje o importe fijo, con mínimo, fechas y cantidad de usos. El uso se cuenta al confirmar la venta.
+- **Cupones:** porcentaje o importe fijo, con mínimo, fechas y cantidad de usos. El uso se cuenta al confirmar la venta. Si varios pedidos pendientes traen un cupón que ya se agotó, el panel no deja confirmar hasta que subas el máximo o canceles.
 
 ## Talles, colores y medidas
 

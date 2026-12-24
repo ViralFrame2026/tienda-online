@@ -49,7 +49,7 @@ npx supabase db push --include-seed
 
    Sin terminal: abrí **SQL Editor** y ejecutá en orden cada archivo de `supabase/migrations/` y, si querés la demostración, `supabase/seed.sql`.
 
-4. En **Authentication → Sign In / Providers**, desactivá **Allow new users to sign up**. Aunque quede activo, un usuario nuevo nace sin rol y no accede a nada.
+4. En **Authentication → Sign In / Providers**, desactivá **Allow new users to sign up**. Aunque quede activo, un usuario nuevo nace sin rol y no accede a nada. En **Email**, dejá el mínimo de contraseña en 10 caracteres y activá **Require current password when updating**, si tu proyecto muestra esa opción.
 5. En **Project Settings → API Keys** copiá la URL, la clave publicable y la secreta.
 6. Creá el administrador con esas claves en `.env.local`:
 

@@ -1,6 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { clientId } from "@/lib/client-id";
+import { serviceClient } from "@/lib/supabase/service";
 import { sessionClient } from "@/lib/supabase/server";
 
 const Login = z.object({ email: z.email().max(254), password: z.string().min(1).max(200) });
@@ -8,6 +10,8 @@ const Login = z.object({ email: z.email().max(254), password: z.string().min(1).
 export async function signIn(_: string | null, form: FormData): Promise<string | null> {
   const parsed = Login.safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Ingresá tu email y contraseña.";
+  const { data: allowed } = await serviceClient().rpc("allow_login", { p_client: await clientId() });
+  if (allowed === false) return "Demasiados intentos. Esperá unos minutos.";
   const db = await sessionClient();
   const { data, error } = await db.auth.signInWithPassword(parsed.data);
   if (error) return error.status === 429 ? "Demasiados intentos. Esperá unos minutos." : "Email o contraseña incorrectos.";

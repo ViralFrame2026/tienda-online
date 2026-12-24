@@ -30,8 +30,8 @@ async function login(role: "admin" | "employee" | null): Promise<[Db, string]> {
   return [c, data.user.id];
 }
 type Res = { ok: boolean; error?: string; code: string; token: string; duplicate?: boolean; cart: { issues: { code: string; available: number }[] } };
-async function order(items: { variant_id: string; quantity: number }[], opts: { key?: string; coupon?: string; client?: string; customer?: object } = {}) {
-  const { data, error } = await service.rpc("create_order", { p_items: items, p_customer: (opts.customer ?? { name: "Ana" }) as never, p_coupon: opts.coupon ?? "", p_idempotency_key: opts.key ?? randomUUID(), p_client: opts.client ?? randomUUID() });
+async function order(items: { variant_id: string; quantity: number }[], opts: { key?: string; coupon?: string; client?: string; customer?: object; expected?: number } = {}) {
+  const { data, error } = await service.rpc("create_order", { p_items: items, p_customer: (opts.customer ?? { name: "Ana" }) as never, p_coupon: opts.coupon ?? "", p_idempotency_key: opts.key ?? randomUUID(), p_client: opts.client ?? randomUUID(), p_expected_total: opts.expected });
   if (error) throw new Error(error.message);
   const r = data as unknown as Res;
   if (!r.ok) return { ...r, id: "" };
@@ -112,6 +112,18 @@ describe("pedido", () => {
     expect((await status(r.id)).total).toBe(8000);
     await admin.from("products").update({ sale_price: 8000 }).eq("id", productId);
   });
+  it("no crea el pedido si el total cambió respecto del que vio el cliente", async () => {
+    const r = await order([{ variant_id: vA, quantity: 1 }], { expected: 5000 });
+    expect(r).toMatchObject({ ok: false, error: "PRICE_CHANGED", cart: { total: 8000 } });
+    expect((await order([{ variant_id: vA, quantity: 1 }], { expected: 8000 })).ok).toBe(true);
+  });
+  it("no mezcla demostración con mercadería real", async () => {
+    await service.from("products").update({ is_demo: true, status: "published" }).eq("id", draftId);
+    const mixed = await order([{ variant_id: vA, quantity: 1 }, { variant_id: vDraft, quantity: 1 }]);
+    expect(mixed).toMatchObject({ error: "CART_CHANGED", cart: { issues: [{ code: "DEMO", variant_id: vDraft }] } });
+    expect((await order([{ variant_id: vDraft, quantity: 1 }])).ok).toBe(true);
+    await service.from("products").update({ is_demo: false, status: "draft" }).eq("id", draftId);
+  });
   it("limita la cantidad de pedidos por visitante", async () => {
     const client = randomUUID();
     const rs = [];
@@ -122,6 +134,22 @@ describe("pedido", () => {
 });
 
 describe("cupones", () => {
+  it("no deja superar el máximo de usos al confirmar pedidos que ya lo traían", async () => {
+    const code = `T${run.toUpperCase()}MAX`;
+    await admin.from("coupons").insert({ code, type: "fixed", value: 1000, max_uses: 1 });
+    const [a, b] = [await order([{ variant_id: vA, quantity: 1 }], { coupon: code }), await order([{ variant_id: vA, quantity: 1 }], { coupon: code })];
+    const before = await stock(vA);
+    expect((await admin.rpc("confirm_order", { p_order_id: a.id })).error).toBeNull();
+    expect((await admin.rpc("confirm_order", { p_order_id: b.id })).error?.message).toBe("COUPON_EXHAUSTED");
+    expect(await stock(vA)).toBe(before - 1); // el rechazo no descuenta nada
+    expect((await status(b.id)).status).toBe("pending");
+    await admin.rpc("cancel_order", { p_order_id: a.id, p_reason: "Prueba" });
+  });
+  it("limita los intentos de adivinar cupones también al crear pedidos", async () => {
+    const client = randomUUID();
+    const tries = await Promise.all(Array.from({ length: 45 }, (_, i) => order([{ variant_id: vA, quantity: 999 }], { coupon: `NO${i}`, client })));
+    expect(tries.filter((t) => t.error === "RATE_LIMITED")).toHaveLength(5);
+  });
   it("aplica, exige mínimo y cuenta el uso solo al confirmar", async () => {
     const code = `T${run.toUpperCase()}`;
     const { error } = await admin.from("coupons").insert({ code, type: "percent", value: 10, min_subtotal: 10000, max_uses: 1 });

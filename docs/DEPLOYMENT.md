@@ -38,7 +38,7 @@ Costo actual: $0. Consultado en diciembre de 2026; confirmalo en cada sitio.
 
 Para estirar los créditos de Netlify, agrupá cambios: cada push a `main` es un despliegue de 15 créditos. Editar desde el panel no usa despliegues.
 
-Alternativa gratuita si Netlify queda chico: cualquier servidor con Node.js 20.9 o superior (`npm run build` y `npm start`). Cloudflare Workers no se eligió: su plan gratuito limita [CPU a 10 ms por solicitud](https://developers.cloudflare.com/workers/platform/limits/) y su soporte para `proxy.ts` es [experimental](https://github.com/opennextjs/opennextjs-cloudflare/pull/1309).
+Alternativa gratuita si Netlify queda chico: cualquier servidor con Node.js 20.9 o superior (`npm run build` y `npm start`). Ahí el proxy inverso tiene que sobrescribir la cabecera `x-real-ip` con la IP real; si no, un visitante puede falsearla y esquivar los límites antiabuso. Cloudflare Workers no se eligió: su plan gratuito limita [CPU a 10 ms por solicitud](https://developers.cloudflare.com/workers/platform/limits/) y su soporte para `proxy.ts` es [experimental](https://github.com/opennextjs/opennextjs-cloudflare/pull/1309).
 
 ## Mantenimiento
 

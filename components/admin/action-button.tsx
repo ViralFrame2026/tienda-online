@@ -22,7 +22,7 @@ export function ActionButton({ action, confirm, success, redirectTo, ...button }
   const toast = useToast();
   const router = useRouter();
   const run = () => start(async () => {
-    const res = await action();
+    const res = await action().catch(() => ({ ok: false as const, error: "No pudimos conectar con el servidor. Probá de nuevo." }));
     setOpen(false);
     if (!res.ok) return toast(res.error, "error");
     if (success) toast(success);
