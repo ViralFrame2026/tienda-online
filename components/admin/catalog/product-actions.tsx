@@ -14,7 +14,7 @@ export function DuplicateButton({ id, name, variant = "ghost", size }: { id: str
 
 export function DeleteProductButton({ id, name, variant = "ghost", size, redirectTo }: { id: string; name: string; variant?: "ghost" | "danger"; size?: "sm"; redirectTo?: string }) {
   return (
-    <ActionButton variant={variant} size={size} className={variant === "ghost" ? "text-danger" : ""} aria-label={`Eliminar ${name}`} action={() => deleteProduct(id)} success="Producto eliminado" redirectTo={redirectTo}
+    <ActionButton variant={variant} size={size} className={variant === "ghost" ? "text-danger!" : ""} aria-label={`Eliminar ${name}`} action={() => deleteProduct(id)} success="Producto eliminado" redirectTo={redirectTo}
       confirm={{ title: "Eliminar producto", text: `Vas a eliminar "${name}" con sus imágenes, variantes y stock. Los pedidos anteriores conservan sus datos. Esta acción no se puede deshacer.`, label: "Eliminar" }}>Eliminar</ActionButton>
   );
 }
@@ -23,7 +23,7 @@ export function DeleteProductButton({ id, name, variant = "ghost", size, redirec
 export function ProductRowActions({ id, name, status }: { id: string; name: string; status: string }) {
   const live = status === "published";
   return (
-    <div className="flex flex-wrap justify-end gap-1">
+    <div className="flex flex-wrap justify-end gap-1 xl:flex-nowrap">
       <ActionButton variant="outline" size="sm" aria-label={`${live ? "Despublicar" : "Publicar"} ${name}`} action={() => setProductStatus(id, live ? "draft" : "published")}
         success={live ? "Producto en borrador: ya no se ve en la tienda" : "Producto publicado"}>{live ? "Despublicar" : "Publicar"}</ActionButton>
       <DuplicateButton id={id} name={name} size="sm" />

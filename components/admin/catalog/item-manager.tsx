@@ -118,7 +118,7 @@ export function ItemManager({ kind, items, description, embedded }: { kind: Kind
             <div className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto sm:flex-nowrap">
               {hasField(kind, "visible") && <FlagSwitch table={kind as "categories"} id={it.id} column="is_visible" value={Boolean(it.is_visible)} label="Visible" name={it.name} />}
               <Button variant="ghost" size="sm" onClick={() => show(it)} aria-label={`Editar ${it.name}`}>Editar</Button>
-              <ActionButton variant="ghost" size="sm" className="text-danger" aria-label={`Eliminar ${it.name}`} action={() => deleteItem(kind, it.id)} success={cfg.removed}
+              <ActionButton variant="ghost" size="sm" className="text-danger!" aria-label={`Eliminar ${it.name}`} action={() => deleteItem(kind, it.id)} success={cfg.removed}
                 confirm={{ title: `Eliminar ${cfg.one}`, text: `Vas a eliminar "${it.name}". ${DELETE_EFFECT[kind](it.uses)}Esta acción no se puede deshacer.`, label: "Eliminar" }}>Eliminar</ActionButton>
             </div>
           </li>

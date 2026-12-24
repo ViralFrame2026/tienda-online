@@ -36,7 +36,7 @@ export default async function SizeChartsPage() {
                 <div className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto sm:flex-nowrap">
                   <FlagSwitch table="size_charts" id={c.id} column="is_visible" value={c.is_visible} label="Visible" name={c.name} />
                   <Link href={`/admin/medidas/${c.id}`} aria-label={`Editar ${c.name}`} className={buttonClass({ variant: "ghost", size: "sm" })}>Editar</Link>
-                  <ActionButton variant="ghost" size="sm" className="text-danger" aria-label={`Eliminar ${c.name}`} action={deleteSizeChart.bind(null, c.id)} success="Guía eliminada"
+                  <ActionButton variant="ghost" size="sm" className="text-danger!" aria-label={`Eliminar ${c.name}`} action={deleteSizeChart.bind(null, c.id)} success="Guía eliminada"
                     confirm={{ title: "Eliminar guía", text: `Vas a eliminar "${c.name}" con todas sus medidas. ${uses ? `${uses === 1 ? "1 producto queda" : `${uses} productos quedan`} sin guía. ` : ""}Esta acción no se puede deshacer.`, label: "Eliminar" }}>Eliminar</ActionButton>
                 </div>
               </li>

@@ -80,7 +80,7 @@ export function CouponManager({ coupons }: { coupons: Coupon[] }) {
                 <Td><div className="flex items-center justify-end gap-1">
                   <FlagSwitch table="coupons" id={c.id} column="is_active" value={c.is_active} label="Activo" name={c.code} />
                   <Button variant="ghost" size="sm" aria-label={`Editar ${c.code}`} onClick={() => show(c)}>Editar</Button>
-                  <ActionButton variant="ghost" size="sm" className="text-danger" aria-label={`Eliminar ${c.code}`} action={() => deleteCoupon(c.id)} success="Cupón eliminado"
+                  <ActionButton variant="ghost" size="sm" className="text-danger!" aria-label={`Eliminar ${c.code}`} action={() => deleteCoupon(c.id)} success="Cupón eliminado"
                     confirm={{ title: "Eliminar cupón", text: `Vas a eliminar ${c.code}. ${c.used_count ? "Los pedidos que lo usaron conservan el descuento. " : ""}Si solo querés frenarlo, desactivalo.`, label: "Eliminar" }}>Eliminar</ActionButton>
                 </div></Td>
               </tr>

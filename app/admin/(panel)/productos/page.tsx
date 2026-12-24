@@ -38,12 +38,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Productos" description={admin ? undefined : "Podés consultar el catálogo. Para modificarlo hace falta un administrador."} actions={create} />
-      <form action="/admin/productos" className="mb-5 grid gap-3 rounded-ui border border-line bg-paper p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_1fr_1fr_1fr_auto] lg:items-end">
-        <Input key={`q${q}`} label="Buscar" type="search" name="q" defaultValue={q} placeholder="Nombre, diseño o SKU" />
+      <form action="/admin/productos" className="mb-5 grid grid-cols-2 items-end gap-3 rounded-ui border border-line bg-paper p-4 lg:grid-cols-[minmax(0,1.6fr)_1fr_1fr_1fr_auto]">
+        <div className="col-span-2 lg:col-span-1"><Input key={`q${q}`} label="Buscar" type="search" name="q" defaultValue={q} placeholder="Nombre, diseño o SKU" /></div>
         <Select key={`e${estado}`} label="Estado" name="estado" defaultValue={estado}><option value="">Todos</option>{Object.entries(PRODUCT_STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
         <Select key={`c${categoria}`} label="Categoría" name="categoria" defaultValue={categoria}><option value="">Todas</option>{options.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}<option value="ninguna">Sin categoría</option></Select>
         <Select key={`s${stock}`} label="Stock" name="stock" defaultValue={stock ?? ""}><option value="">Todos</option><option value="agotado">Agotado</option><option value="bajo">Stock bajo</option></Select>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:has-[a]:col-span-2">
           <button className={buttonClass({ className: "flex-1" })}>Filtrar</button>
           {filtered && <Link href="/admin/productos" className={buttonClass({ variant: "ghost" })}>Limpiar</Link>}
         </div>
@@ -57,11 +57,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <>
           <p className="nums mb-2 text-sm text-graphite">{total === 1 ? "1 producto" : `${total} productos`}</p>
           <div className="rounded-ui border border-line bg-paper">
-            <div aria-hidden className={`hidden border-b border-line bg-mist px-4 py-3 text-sm font-semibold lg:grid ${COLUMNS}`}><span className="col-span-2">Producto</span><span>Precio</span><span>Stock</span><span>Estado</span></div>
+            <div aria-hidden className={`hidden border-b border-line bg-mist px-4 py-3 text-sm font-semibold lg:grid ${COLUMNS} ${admin ? "xl:pr-79" : ""}`}><span className="col-span-2">Producto</span><span>Precio</span><span>Stock</span><span>Estado</span></div>
             <ul className="divide-y divide-line" aria-label="Productos">
               {items.map((p) => (
-                <li key={p.id} className="px-4 py-3">
-                  <div className={`grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 ${COLUMNS}`}>
+                <li key={p.id} className="px-4 py-3 xl:flex xl:items-center">
+                  <div className={`grid min-w-0 flex-1 grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 ${COLUMNS}`}>
                     <div className="relative size-14 overflow-hidden rounded-ui bg-mist">{p.image && <Image src={p.image} alt="" fill sizes="56px" className="object-cover" />}</div>
                     <div className="col-span-2 min-w-0 lg:col-span-1">
                       <Link href={`/admin/productos/${p.id}`} className="font-semibold break-words underline-offset-4 hover:underline">{p.name}</Link>
@@ -69,10 +69,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     </div>
                     <div className="nums col-span-1 text-sm max-lg:col-start-2"><Price p={p} /></div>
                     <div className="nums text-sm max-lg:text-right"><span className="block">{p.total} u.</span>
-                      {p.variantCount === 0 ? <span className="text-xs text-graphite">Sin variantes</span> : p.soldOut ? <Badge tone="danger">Agotado</Badge> : p.low && <Badge tone="warn">Stock bajo</Badge>}</div>
+                      {p.variantCount === 0 ? <span className="text-xs text-graphite">Sin variantes activas</span> : p.soldOut ? <Badge tone="danger">Agotado</Badge> : p.low && <Badge tone="warn">Stock bajo</Badge>}</div>
                     <div className="max-lg:col-start-2"><Badge tone={STATUS_TONE[p.status]}>{PRODUCT_STATUS_LABEL[p.status as keyof typeof PRODUCT_STATUS_LABEL]}</Badge></div>
                   </div>
-                  {admin && <div className="mt-2"><ProductRowActions id={p.id} name={p.name} status={p.status} /></div>}
+                  {admin && <div className="mt-2 xl:mt-0 xl:w-75"><ProductRowActions id={p.id} name={p.name} status={p.status} /></div>}
                 </li>
               ))}
             </ul>

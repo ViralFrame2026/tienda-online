@@ -119,7 +119,7 @@ export function VariantManager({ product, colors, sizes, readOnly }: { product: 
                       {!readOnly && <>
                         <Button size="sm" variant="outline" aria-label={`Ajustar stock de ${name}`} onClick={() => openStock([v.id])}>Stock</Button>
                         <ActionButton size="sm" variant="ghost" aria-label={`${v.is_active ? "Desactivar" : "Activar"} ${name}`} action={() => setVariantsActive([v.id], !v.is_active)} success={v.is_active ? "Variante desactivada" : "Variante activada"}>{v.is_active ? "Desactivar" : "Activar"}</ActionButton>
-                        <ActionButton size="sm" variant="ghost" className="text-danger" aria-label={`Eliminar ${name}`} action={() => deleteVariant(v.id)} success="Variante eliminada"
+                        <ActionButton size="sm" variant="ghost" className="text-danger!" aria-label={`Eliminar ${name}`} action={() => deleteVariant(v.id)} success="Variante eliminada"
                           confirm={{ title: "Eliminar variante", text: `Vas a eliminar ${name} (${v.sku})${v.stock ? ` con ${v.stock} unidades en stock` : ""}. Si solo querés dejar de venderla, desactivala.`, label: "Eliminar" }}>Eliminar</ActionButton>
                       </>}
                     </div>

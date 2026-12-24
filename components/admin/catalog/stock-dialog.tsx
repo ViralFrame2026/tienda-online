@@ -57,8 +57,8 @@ export function StockDialog({ variants, open, onClose, onDone }: { variants: Var
             <li key={v.id} className="flex items-center gap-3 py-2">
               <Swatch hex={v.color.hex} />
               <div className="min-w-0 flex-1 text-sm"><p className="font-semibold">{v.color.name} · {v.size.name}</p><p className="nums text-graphite">Stock actual: {v.stock}</p></div>
-              <input value={qty[v.id] ?? ""} onChange={(e) => setQty((q) => ({ ...q, [v.id]: e.target.value }))} aria-label={`Cantidad para ${v.color.name} ${v.size.name}`} placeholder={mode === "set" ? String(v.stock) : "0"}
-                className={`${controlClass} nums min-h-11 w-24 text-right`} />
+              <div className="w-24 shrink-0"><input value={qty[v.id] ?? ""} onChange={(e) => setQty((q) => ({ ...q, [v.id]: e.target.value }))} aria-label={`Cantidad para ${v.color.name} ${v.size.name}`} placeholder={mode === "set" ? String(v.stock) : "0"}
+                className={`${controlClass} nums min-h-11 text-right`} /></div>
             </li>
           ))}
         </ul>

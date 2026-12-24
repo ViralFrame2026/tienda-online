@@ -135,7 +135,7 @@ export function ProductForm({ product, options, readOnly = false }: { product: E
         </div>
       </fieldset>
       {!readOnly && (
-        <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:border-x">
+        <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-x-4 gap-y-1 border-y border-line bg-paper px-4 py-3 sm:mx-0 sm:border-x">
           <p aria-live="polite" className={`text-sm ${error ? "font-medium text-danger" : "text-graphite"}`}>{error ? (Object.keys(err).length ? "Revisá los campos marcados." : error) : dirty ? "Hay cambios sin guardar." : product ? "Todo guardado." : ""}</p>
           <Button type="submit" pending={pending} disabled={!dirty}>{product ? "Guardar cambios" : "Crear borrador"}</Button>
         </div>

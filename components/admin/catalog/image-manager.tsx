@@ -36,7 +36,7 @@ function ImageCard({ image, index, ids, colors, readOnly }: { image: ProductImag
         </Select>
         <div className="flex items-center justify-between">
           <OrderButtons horizontal table="product_images" ids={ids} index={index} name={label} />
-          <ActionButton size="sm" variant="ghost" className="text-danger" aria-label={`Eliminar ${label}`} action={() => deleteImage(image.id)} success="Imagen eliminada"
+          <ActionButton size="sm" variant="ghost" className="text-danger!" aria-label={`Eliminar ${label}`} action={() => deleteImage(image.id)} success="Imagen eliminada"
             confirm={{ title: "Eliminar imagen", text: "La imagen se quita del producto. Esta acción no se puede deshacer.", label: "Eliminar" }}>Eliminar</ActionButton>
         </div>
       </>}

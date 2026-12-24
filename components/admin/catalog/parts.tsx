@@ -38,4 +38,3 @@ export function FlagSwitch({ table, id, column, value, label, name, disabled }: 
 /** Error general de un formulario dentro de un diálogo. */
 export const FormError = ({ text }: { text: string }) => (text ? <p role="alert" className="rounded-ui bg-[#fbe5e3] px-3 py-2 text-sm font-medium text-danger">{text}</p> : null);
 export const Swatch = ({ hex, className = "size-5" }: { hex: string; className?: string }) => <span aria-hidden className={`inline-block shrink-0 rounded-full border border-field ${className}`} style={{ backgroundColor: hex }} />;
-export const linkButton = "inline-flex min-h-9 items-center rounded-ui px-3 text-sm font-semibold hover:bg-mist";

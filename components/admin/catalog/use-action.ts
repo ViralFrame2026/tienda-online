@@ -32,7 +32,8 @@ export function useAction() {
       try { res = await action(); } catch { res = { ok: false, error: "No pudimos conectarnos. Revisá tu conexión y probá de nuevo." }; }
       if (!res.ok) {
         setResult({ error: res.error, fields: res.fields ?? {}, form });
-        if (!inline) toast(res.error, "error");
+        // Con errores por campo, el formulario ya los muestra y enfoca el primero.
+        if (!inline && !(form && Object.keys(res.fields ?? {}).length)) toast(res.error, "error");
         return;
       }
       setResult({ error: "", fields: {} });
