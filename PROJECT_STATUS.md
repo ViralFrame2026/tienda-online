@@ -2,6 +2,7 @@
 
 **Fase actual:** publicado en https://tienda-viralframe.netlify.app. Los pedidos por WhatsApp funcionan y el administrador está creado.
 **Marca:** Ochava (provisoria: falta que el dueño la confirme y consulte el INPI). Se cambia desde el panel; `supabase/marca.sql` guarda los textos.
+**Publicado:** 26/12/2026, https://tienda-viralframe.netlify.app
 **Última actualización:** 26/12/2026.
 **Último commit estable:** el más reciente de `main` (`git log -1`).
 

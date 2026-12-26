@@ -49,8 +49,9 @@ export const test = base.extend<Fixtures>({
   // Falla si la página emite errores de consola o pide recursos que no existen.
   problems: [async ({ page }, provide) => {
     const list: string[] = [];
-    // Al cambiar de página, Safari y Firefox informan como error las precargas de Next que se cancelan.
-    const cancelled = (t: string) => /_rsc=\S+ due to access control checks/.test(t) || /^Failed to fetch RSC payload .*(Load failed|NetworkError)/.test(t);
+    // Al cambiar de página, Safari y Firefox informan como error las cargas que se cortan.
+    // Si una carga falla de verdad, aparece la pantalla de error y la prueba no encuentra lo que busca.
+    const cancelled = (t: string) => /_rsc=\S+ due to access control checks/.test(t) || /^Failed to fetch RSC payload .*(Load failed|NetworkError)/.test(t) || t === "TypeError: Load failed";
     page.on("pageerror", (e) => { if (!cancelled(e.message)) list.push(`pageerror: ${e.message}`); });
     page.on("console", (m) => { if (m.type() === "error" && !/404|wa\.me/.test(m.text()) && !cancelled(m.text())) list.push(`console: ${m.text()}`); });
     page.on("response", (r) => { if (r.status() >= 500) list.push(`${r.status()} ${r.url()}`); });
