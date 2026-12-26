@@ -24,6 +24,14 @@ export async function pageMeta(p: { title: string; description?: string; path: s
   };
 }
 
+/** Pares pregunta/respuesta de una página escrita con títulos «## ¿…?». */
+export function faqEntries(markdown: string): { q: string; a: string }[] {
+  return markdown.split(/^##\s+/m).slice(1).map((part) => {
+    const [title = "", ...body] = part.split("\n");
+    return { q: title.trim(), a: excerpt(body.join(" "), 600) };
+  }).filter((x) => x.q && x.a);
+}
+
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${siteUrl()}${path}`);
 
 /** JSON.stringify no escapa "<": sin esto, un nombre con "</script>" cortaría la etiqueta. */

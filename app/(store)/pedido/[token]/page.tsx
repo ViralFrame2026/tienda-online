@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/cart/copy-button";
 import { buttonClass } from "@/components/ui/button";
@@ -19,9 +20,9 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
     <div className="shell grid gap-10 py-8 md:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:gap-16">
       <div className="grid content-start gap-6">
         <div>
-          <h1 className="display text-4xl md:text-5xl">{isPending ? "Falta enviar el mensaje" : ORDER_STATUS_LABEL[o.status]}</h1>
+          <h1 className="display text-4xl md:text-5xl">{isPending ? "Último paso: envialo por WhatsApp" : ORDER_STATUS_LABEL[o.status]}</h1>
           <p className="mt-4 max-w-prose text-lg">
-            {isPending ? <>Registramos tu pedido <strong className="nums">#{o.code}</strong> como pendiente. Envianos el resumen por WhatsApp para que podamos confirmarlo.</>
+            {isPending ? <>Registramos tu pedido <strong className="nums">#{o.code}</strong> como pendiente. Mandanos el resumen para que podamos confirmarlo. Si ya lo enviaste, listo: te respondemos por el chat.</>
               : o.status === "cancelled" ? <>El pedido <strong className="nums">#{o.code}</strong> fue cancelado. Si tenés dudas, escribinos.</>
               : <>Este es el estado actual de tu pedido <strong className="nums">#{o.code}</strong>.</>}
           </p>
@@ -39,6 +40,10 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
           <h2 id="mensaje" className="mb-2 font-bold">Mensaje del pedido</h2>
           <pre data-testid="order-message" className="max-h-96 overflow-auto rounded-ui bg-mist p-5 font-sans text-sm whitespace-pre-wrap" tabIndex={0}>{message}</pre>
         </section>
+        <div>
+          <p className="max-w-prose text-sm text-graphite">Guardá la dirección de esta página para ver el estado de tu pedido cuando quieras.</p>
+          <Link href="/productos" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline">Seguir mirando la tienda</Link>
+        </div>
       </div>
       <aside aria-labelledby="resumen" className="content-start border-t border-ink pt-5">
         <h2 id="resumen" className="text-lg font-bold">Resumen</h2>

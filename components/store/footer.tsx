@@ -3,7 +3,7 @@ import { NewsletterForm } from "@/components/store/forms";
 import { formatPhone, WhatsAppLink } from "@/components/store/whatsapp";
 import type { Category, Settings } from "@/lib/catalog";
 
-const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:underline md:min-h-9";
+const linkClass = "inline-flex min-h-11 items-center py-1.5 leading-snug underline-offset-4 hover:underline md:min-h-9";
 
 export function Footer({ settings: s, categories, pages }: { settings: Settings; categories: Category[]; pages: { slug: string; title: string }[] }) {
   const social = ([["Instagram", s.instagram_url], ["Facebook", s.facebook_url], ["TikTok", s.tiktok_url], ["YouTube", s.youtube_url]] as const).filter(([, url]) => url);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoreMarkdown } from "@/components/store/markdown";
 import { PageHead } from "@/components/store/page-head";
-import { excerpt, pageMeta } from "@/components/store/seo";
+import { excerpt, faqEntries, JsonLd, pageMeta } from "@/components/store/seo";
 import { formatPhone, WhatsAppLink } from "@/components/store/whatsapp";
 import { buttonClass } from "@/components/ui/button";
 import { getPage, getPages, getSettings } from "@/lib/catalog";
@@ -39,8 +39,10 @@ async function ContactDetails() {
 export default async function Pagina({ params }: Props) {
   const p = await getPage((await params).slug);
   if (!p) notFound();
+  const faq = p.slug === "preguntas-frecuentes" ? faqEntries(p.content) : [];
   return (
     <>
+      {faq.length > 0 && <JsonLd data={{ "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }} />}
       <PageHead title={p.title} crumbs={[{ name: p.title, href: `/${p.slug}` }]} />
       <div className="shell pt-10 pb-20">
         <StoreMarkdown>{p.content}</StoreMarkdown>

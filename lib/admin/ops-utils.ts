@@ -136,6 +136,6 @@ export const csvResponse = (name: string, rows: (string | number)[][]) =>
 
 // ───────── Páginas ─────────
 /** Direcciones que ya usa la tienda: una página con ese nombre quedaría tapada. */
-export const RESERVED_SLUGS = ["productos", "categoria", "coleccion", "producto", "carrito", "pedido", "guia-de-talles", "arrepentimiento", "admin", "api", "sitemap", "robots", "demo", "nueva", "icon", "favicon", "manifest", "opengraph-image"];
+export const RESERVED_SLUGS = ["productos", "categoria", "coleccion", "producto", "carrito", "pedido", "guia-de-talles", "arrepentimiento", "admin", "api", "sitemap", "robots", "demo", "nueva", "icon", "favicon", "manifest", "catalogo", "marca", "opengraph-image"];
 /** Páginas que la tienda enlaza por obligación legal: se editan, no se eliminan. */
 export const LEGAL_SLUGS = ["privacidad", "terminos-y-condiciones", "cambios-y-devoluciones", "envios", "contacto"];

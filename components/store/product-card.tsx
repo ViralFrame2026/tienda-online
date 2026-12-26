@@ -40,6 +40,7 @@ export function ProductCard({ p, sizes, eager, heading: H = "h2" }: { p: Card; s
             {p.colors.map((c) => <li key={c.name} className="size-3.5 rounded-full border border-field" style={{ backgroundColor: c.hex }}><span className="sr-only">{c.name}</span></li>)}
           </ul>
         )}
+        {p.in_stock && p.sizes.length > 0 && <p className="mt-1.5 text-sm text-graphite"><span className="sr-only">Talles con stock: </span>{p.sizes.join(" · ")}</p>}
       </div>
     </article>
   );

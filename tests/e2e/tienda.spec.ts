@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { db, expect, horizontalOverflow, test } from "./fixtures";
+import { db, pick, expect, horizontalOverflow, test } from "./fixtures";
 
 const PAGES = ["/", "/productos", "/categoria/remeras", "/categoria/ofertas", "/guia-de-talles", "/carrito", "/quienes-somos", "/contacto", "/preguntas-frecuentes", "/envios", "/cambios-y-devoluciones", "/privacidad", "/terminos-y-condiciones", "/arrepentimiento"];
 
@@ -33,11 +33,40 @@ test("busca sin tildes, filtra y ordena", async ({ page, shop }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("busca por color en femenino o plural y por talle", async ({ page, shop }) => {
+  const found = page.getByRole("main").getByRole("link", { name: new RegExp(shop.name) });
+  for (const q of ["negra", "blancas", "talle m"]) {
+    await page.goto(`/productos?q=${encodeURIComponent(`${shop.run} ${q}`)}`);
+    await expect(found.first(), q).toBeVisible();
+  }
+  await page.goto(`/productos?q=${encodeURIComponent(`${shop.run} verde`)}`);
+  await expect(found).toHaveCount(0);
+});
+
+test("ficha: sin talle lo pide, y recuerda lo visto", async ({ page, shop }) => {
+  await page.goto("/producto/remera-classic");
+  await page.goto(`/producto/${shop.slug}`);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: /^(Agregar al carrito|Elegir talle)$/ }).filter({ visible: true }).first().click();
+  await expect(page.getByText("Elegí un talle para agregarlo al carrito.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Vistos recientemente" }).getByRole("link", { name: "Remera Classic" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: "Pantalones" })).toHaveCount(0); // sin productos
+});
+
+test("catálogo para Google e Instagram: válido y sin demostración", async ({ page, request }) => {
+  const res = await request.get("/catalogo.xml");
+  expect(res.headers()["content-type"]).toContain("application/xml");
+  const xml = await res.text();
+  await page.goto("/contacto");
+  expect(await page.evaluate((x) => new DOMParser().parseFromString(x, "application/xml").querySelector("parsererror")?.textContent ?? null, xml)).toBeNull();
+  expect(xml).not.toContain("DEMO-");
+});
+
 test("ficha: variante agotada bloqueada, galería ampliable y consulta por WhatsApp", async ({ page, shop }) => {
   await page.goto(`/producto/${shop.slug}`);
-  await page.getByRole("radio", { name: "Blanco" }).check({ force: true });
+  await pick(page, "Blanco");
   await expect(page.getByRole("radio", { name: /^L/ })).toBeDisabled();
-  await page.getByRole("radio", { name: "M", exact: true }).check({ force: true });
+  await pick(page, "M");
   const href = await page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first().getAttribute("href");
   expect(new URL(href!).searchParams.get("text")).toContain(`${shop.name}, color Blanco, talle M`);
   await page.getByRole("button", { name: /Ampliar/ }).filter({ visible: true }).first().click();

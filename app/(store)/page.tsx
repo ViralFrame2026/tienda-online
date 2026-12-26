@@ -34,6 +34,18 @@ export default async function Home() {
     searchProducts({ isNew: true, perPage: 4 }), searchProducts({ bestSellers: true, sort: "mas-vendidos", perPage: 4 }), searchProducts({ onSale: true, perPage: 4 }),
   ]);
   const featured = (await Promise.all(collections.filter((c) => c.is_featured).slice(0, 2).map(async (c) => ({ c, items: (await searchProducts({ collectionId: c.id, perPage: 3 })).items })))).filter((x) => x.items.length);
+  // Cada sección aporta prendas nuevas: con un catálogo chico, la portada no repite las mismas fotos.
+  const shown = new Set(fresh.items.map((p) => p.id));
+  const isNews = (p: { id: string }) => !shown.has(p.id);
+  const showOffers = offers.items.some(isNews);
+  if (showOffers) for (const p of offers.items) shown.add(p.id);
+  const highlights = featured.map(({ c, items }) => {
+    const fill = items.filter(isNews);
+    const list = fill.length >= 2 ? fill : [];
+    for (const p of list) shown.add(p.id);
+    return { c, items: list };
+  }).filter((x) => x.items.length || x.c.image_url);
+  const showBest = best.items.filter(isNews).length >= 2;
   const tiles = categories.filter((c) => c.image_url && index.some((r) => inCategory(r, c))).slice(0, 6);
   const linkFor = (rule: string, param: string) => {
     const c = categories.find((x) => x.rule === rule);
@@ -44,7 +56,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={{ "@graph": [
-        { "@type": "Organization", "@id": absolute("/#marca"), name: s.brand_name, url: absolute("/"), ...(s.logo_url && { logo: absolute(s.logo_url) }), ...(s.legal_name && { legalName: s.legal_name }), ...(social.length && { sameAs: social }),
+        { "@type": "OnlineStore", "@id": absolute("/#marca"), name: s.brand_name, url: absolute("/"), ...(s.logo_url && { logo: absolute(s.logo_url) }), ...(s.legal_name && { legalName: s.legal_name }), ...(s.contact_email && { email: s.contact_email }), areaServed: { "@type": "Country", name: "Argentina" }, currenciesAccepted: "ARS", ...(social.length && { sameAs: social }),
           contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: `+${s.whatsapp_number}`, areaServed: "AR", availableLanguage: "es" } },
         { "@type": "WebSite", "@id": absolute("/#sitio"), name: s.brand_name, url: absolute("/"), inLanguage: "es-AR", publisher: { "@id": absolute("/#marca") },
           potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${absolute("/productos")}?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
@@ -56,7 +68,7 @@ export default async function Home() {
             <Image src={s.hero_image_url} alt="" fill preload fetchPriority="high" sizes="100vw" className="hero-settle object-cover" />
           </div>
         )}
-        <div className={`shell py-8 md:py-10 ${s.hero_image_url ? "md:absolute md:bottom-0 md:left-0 md:mx-0 md:w-auto md:max-w-[62%] md:bg-ink md:pt-10 md:pr-12" : "md:py-32"}`}>
+        <div className={`shell py-8 md:py-10 ${s.hero_image_url ? "md:absolute md:bottom-0 md:left-0 md:mx-0 md:w-auto md:max-w-[62%] md:bg-ink md:ochava-lg md:pt-10 md:pr-12" : "md:py-32"}`}>
           <h1 className="display text-[clamp(2.75rem,7.2vw,7rem)] break-words">{s.hero_title || s.brand_name}</h1>
           <div className="mt-6 flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-10">
             {s.hero_subtitle && <p className="max-w-md text-lg max-md:pr-10">{s.hero_subtitle}</p>}
@@ -76,7 +88,7 @@ export default async function Home() {
                 <Link href={`/categoria/${c.slug}`} className="group block">
                   <span className="relative block aspect-4/5 overflow-hidden bg-mist">
                     <Image src={c.image_url!} alt="" fill sizes={`(min-width: 48rem) ${Math.ceil(100 / tiles.length)}vw, 72vw`} className="object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03]" />
-                    <span className="display absolute bottom-0 left-0 bg-paper px-4 pt-3 pb-2 text-2xl group-hover:bg-ink group-hover:text-on-ink md:text-3xl">{c.name}</span>
+                    <span className="display ochava absolute bottom-0 left-0 bg-paper pt-3 pr-8 pb-2 pl-4 text-2xl group-hover:bg-ink group-hover:text-on-ink md:text-3xl">{c.name}</span>
                   </span>
                 </Link>
               </li>
@@ -85,7 +97,7 @@ export default async function Home() {
         </section>
       )}
 
-      {offers.items.length > 0 && (
+      {showOffers && (
         <section className="bg-mist">
           <div className="shell grid gap-6 py-12 md:grid-cols-12 md:py-20">
             <div className="md:sticky md:top-24 md:col-span-4 md:self-start">
@@ -98,7 +110,7 @@ export default async function Home() {
         </section>
       )}
 
-      {featured.map(({ c, items }) => (
+      {highlights.map(({ c, items }) => (
         <section key={c.id} className="py-12 md:py-20">
           <div className="grid items-end gap-y-6 md:grid-cols-12">
             {c.image_url && <div className="relative aspect-4/3 md:col-span-8 md:aspect-16/9"><Image src={c.image_url} alt="" fill sizes="(min-width: 48rem) 67vw, 100vw" className="object-cover" /></div>}
@@ -108,11 +120,11 @@ export default async function Home() {
               <Link href={`/coleccion/${c.slug}`} className={buttonClass({ variant: "outline", className: "mt-5" })}>Ver la colección</Link>
             </div>
           </div>
-          <div className="shell mt-8 md:mt-10"><ShowcaseGrid items={items} /></div>
+          {items.length > 0 && <div className="shell mt-8 md:mt-10"><ShowcaseGrid items={items} /></div>}
         </section>
       ))}
 
-      {best.items.length > 0 && <Section title="Más vendidos" href="/productos?orden=mas-vendidos" link="Ver todos"><ShowcaseGrid items={best.items} /></Section>}
+      {showBest && <Section title="Más vendidos" href="/productos?orden=mas-vendidos" link="Ver todos"><ShowcaseGrid items={best.items} /></Section>}
 
       {s.benefits.length > 0 && (
         <section aria-label="Cómo comprar" className="shell pb-12 md:pb-20">

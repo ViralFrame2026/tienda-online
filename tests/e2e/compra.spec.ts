@@ -8,6 +8,7 @@ test("compra completa: carrito, pedido pendiente y mensaje a WhatsApp", async ({
   await page.getByRole("link", { name: "Revisar y finalizar" }).click();
   await expect(page.getByTestId("cart-total")).toHaveText("$40.000");
   await page.getByRole("textbox", { name: /^Nombre/ }).fill("José Ñúñez & Cía");
+  await page.getByText("Dirección y observaciones").click();
   await page.getByRole("textbox", { name: /^Localidad/ }).fill("Lanús");
   const popup = context.waitForEvent("page");
   await page.getByRole("button", { name: finish }).dblclick(); // doble clic
@@ -25,7 +26,7 @@ test("compra completa: carrito, pedido pendiente y mensaje a WhatsApp", async ({
   for (const part of [`PEDIDO: #${o.code}`, `* Producto: ${shop.name}`, "* Color: Negro", "* Talle: L", "* Cantidad: 2", "* Precio unitario: $20.000", "* Subtotal: $40.000", "TOTAL: $40.000", "Nombre:\nJosé Ñúñez & Cía", "Localidad:\nLanús", "Dirección:\n[Completar]"]) expect(text).toContain(part);
   expect(await stockOf(shop.variants["Negro-L"]!)).toBe(4);
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Falta enviar el mensaje");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Último paso: envialo por WhatsApp");
   expect(await page.getByTestId("order-message").textContent()).toBe(text);
   await expect(page.getByTestId("open-whatsapp")).toHaveAttribute("href", wa.url());
   await expect(page.getByRole("button", { name: /Abrir carrito/ })).toHaveAccessibleName("Abrir carrito"); // vacío

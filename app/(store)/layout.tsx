@@ -1,13 +1,16 @@
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { Footer } from "@/components/store/footer";
+import { getCatalogIndex, inCategory } from "@/components/store/data";
 import { Header } from "@/components/store/header";
 import { WhatsAppFloat } from "@/components/store/whatsapp-float";
 import { ToastProvider } from "@/components/ui/toast";
 import { getCategories, getPages, getSettings } from "@/lib/catalog";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [settings, categories, pages] = await Promise.all([getSettings(), getCategories(), getPages()]);
+  const [settings, all, index, pages] = await Promise.all([getSettings(), getCategories(), getCatalogIndex(), getPages()]);
+  // Una categoría aparece en el menú recién cuando tiene productos.
+  const categories = all.filter((c) => index.some((p) => inCategory(p, c)));
   return (
     <ToastProvider>
       <CartProvider>

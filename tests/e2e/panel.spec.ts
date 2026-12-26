@@ -1,11 +1,11 @@
-import { addToCart, db, expect, horizontalOverflow, login, stockOf, test } from "./fixtures";
+import { pick, addToCart, db, expect, horizontalOverflow, login, stockOf, test } from "./fixtures";
 
 test("sin sesión no se entra al panel", async ({ page, request }) => {
   for (const p of ["/admin", "/admin/pedidos", "/admin/configuracion", "/admin/productos/nuevo"]) {
     await page.goto(p);
     await expect(page, p).toHaveURL(/\/admin\/login$/);
   }
-  for (const p of ["/admin/inventario/exportar", "/admin/suscriptores/exportar"]) expect(await (await request.get(p)).text(), p).not.toMatch(/SKU|@.*\n/);
+  for (const p of ["/admin/inventario/exportar", "/admin/suscriptores/exportar", "/admin/pedidos/exportar"]) expect(await (await request.get(p)).text(), p).not.toMatch(/SKU|Artículos|@.*\n/);
 });
 
 test("credenciales incorrectas y usuarios sin rol no ingresan", async ({ page }) => {
@@ -42,8 +42,8 @@ test("ciclo de venta: del pedido web a la confirmación, el pago y la cancelaci�
 
   // La tienda pública refleja el stock nuevo de inmediato.
   await page.goto(`/producto/${shop.slug}`);
-  await page.getByRole("radio", { name: "Negro" }).check({ force: true });
-  await page.getByRole("radio", { name: "L", exact: true }).check({ force: true });
+  await pick(page, "Negro");
+  await pick(page, "L");
   await expect(page.getByText("Queda 1", { exact: true })).toBeVisible();
   await page.goto(orderUrl);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Confirmado");
@@ -52,6 +52,11 @@ test("ciclo de venta: del pedido web a la confirmación, el pago y la cancelaci�
   await page.getByRole("button", { name: "Registrar pago" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Registrar pago" }).click();
   await expect.poll(async () => (await db.from("orders").select("payment_status,paid_amount").eq("id", id).single()).data).toEqual({ payment_status: "paid", paid_amount: 60000 });
+
+  const csv = await (await page.request.get(`/admin/pedidos/exportar?q=${code}`)).text();
+  expect(csv.trim().split("\r\n")).toHaveLength(2);
+  expect(csv).toContain(`3 x ${shop.name} Negro L`);
+  expect(csv).toContain('"Transferencia";60000');
 
   await page.getByRole("button", { name: "Cancelar pedido" }).click();
   await page.getByLabel(/Motivo/).fill("Prueba de cancelación");

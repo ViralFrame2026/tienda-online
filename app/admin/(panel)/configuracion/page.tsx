@@ -1,3 +1,4 @@
+import { absolute } from "@/components/store/seo";
 import Link from "next/link";
 import { Area, Benefits, Check, Colors, DeleteDemo, DeliveryMethods, Picture, Section, Text, WhatsAppNumber } from "@/components/admin/ops/settings-forms";
 import type { SettingsSection } from "./actions";
@@ -77,6 +78,7 @@ export default async function SettingsPage() {
           <Section {...props("buscadores", "seo", "seo_title", "seo_description")} title="Buscadores" description="Cómo aparece la portada en Google y al compartir el enlace.">
             <Text label="Título" name="seo_title" defaultValue={s.seo_title} maxLength={90} hint="Ideal: hasta 60 caracteres. Vacío: marca y bajada." />
             <Area label="Descripción" name="seo_description" defaultValue={s.seo_description} maxLength={300} hint="Ideal: hasta 155 caracteres. Vacía: subtítulo de la portada." />
+            <div className="full text-sm"><p className="font-semibold">Catálogo para Google e Instagram</p><p className="mt-1 text-graphite">Cargá esta dirección en Google Merchant Center o en el Administrador de ventas de Meta: publica tus productos y se actualiza sola. No incluye los de demostración.</p><p className="mt-1 break-all select-all">{absolute("/catalogo.xml")}</p></div>
           </Section>
           <Section {...props("precios", "prices", "show_net_price", "vat_rate")} title="Precios" description="La Ley 27.743 y sus normas reglamentarias piden que ciertos vendedores informen, junto al precio final, el importe sin impuestos nacionales. Consultá con tu contador si te corresponde: depende de tu condición fiscal.">
             <Check label='Mostrar "Precio sin impuestos nacionales"' name="show_net_price" defaultChecked={s.show_net_price} hint="Se calcula descontando el IVA del precio publicado." />

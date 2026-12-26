@@ -1,6 +1,6 @@
 "use client";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { deleteDemo, saveSettings, type SettingsSection } from "@/app/admin/(panel)/configuracion/actions";
 import { ImageField } from "@/components/admin/image-upload";
 import { FormError, Notice } from "@/components/admin/ops/ui";
@@ -19,6 +19,12 @@ const useErr = (name: string) => { const e = useContext(Errors); return e[name] 
 export function Section({ id, section, title, description, version, children }: { id: string; section: SettingsSection; title: string; description?: string; version: string; children: React.ReactNode }) {
   const { pending, error, fields, run } = useRun();
   const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   return (
     <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-20 rounded-ui border border-line bg-paper p-5">
       <h2 id={`${id}-t`} className="font-bold">{title}</h2>

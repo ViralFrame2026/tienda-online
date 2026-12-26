@@ -65,6 +65,21 @@ En **Inventario** podés fijar lo contado, sumar o restar. **Movimientos** muest
 
 Los artículos y precios de un pedido no se editan. Si el cliente cambia de idea, cancelalo y que genere otro.
 
+**Exportar a Excel** baja los pedidos que estás viendo, con los filtros aplicados. Sirve para el contador.
+
+## Aparecer en Google e Instagram
+
+La tienda publica un catálogo que se actualiza solo. La dirección está en **Configuración → Buscadores**. Cargala una vez en:
+
+- **Google Merchant Center**, como feed de productos: habilita las fichas gratuitas de Google.
+- **Administrador de ventas de Meta → Catálogo → Feed de datos**: permite etiquetar prendas en Instagram y Facebook.
+
+Las dos cuentas son gratuitas y cada plataforma decide si aprueba la tienda. Los productos de demostración no se incluyen.
+
+## Portada
+
+No repite prendas: si una oferta o una colección ya se vio arriba en **Recién llegados**, esa sección se achica o se oculta. Con más productos aparecen todas.
+
 ## Arrepentimientos
 
 La ley permite revocar una compra a distancia dentro de los 10 días corridos. Las solicitudes del botón de la tienda llegan acá con un código de trámite. **La tienda no envía avisos automáticos: revisá esta sección todos los días**, respondé y marcala como resuelta.

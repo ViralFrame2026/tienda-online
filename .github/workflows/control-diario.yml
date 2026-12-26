@@ -1,0 +1,26 @@
+name: Control diario de la tienda
+# Abre la tienda publicada como un cliente. Si algo no responde, GitHub le avisa por email a quien editó este archivo por última vez.
+on:
+  schedule:
+    - cron: "17 13 * * *" # 10:17 de Argentina
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tienda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://tienda-viralframe.netlify.app
+    steps:
+      - name: Páginas y catálogo
+        run: |
+          check() {
+            body=$(curl -sS --fail --location --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors "$URL$1") || { echo "::error::$1 no responde"; exit 1; }
+            grep -q "$2" <<<"$body" || { echo "::error::$1 responde sin el contenido esperado"; exit 1; }
+            echo "ok $1"
+          }
+          check / "Ver carrito\|Abrir carrito"
+          check /productos "role=\"status\""
+          check /sitemap.xml "<urlset"
+          check /catalogo.xml "<rss"
+          check /admin/login "Ingresar"

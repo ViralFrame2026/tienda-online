@@ -1,13 +1,15 @@
 "use client";
 import { Minus, Plus } from "lucide-react";
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-provider";
+import { ShareButton } from "@/components/store/share-button";
 import { Gallery, type GalleryImage } from "@/components/store/gallery";
 import { WhatsAppLink } from "@/components/store/whatsapp";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { discountPercent, formatARS } from "@/lib/format";
-import { productInquiry } from "@/lib/whatsapp";
+import { productInquiry, whatsappUrl } from "@/lib/whatsapp";
 
 type Variant = { id: string; stock: number; color: { id: string; name: string; hex: string }; size: { id: string; name: string } };
 export type ProductViewData = {
@@ -73,6 +75,8 @@ export function ProductView({ product: p, title, sizeChart }: { product: Product
     setDrawerOpen(true);
   };
 
+  const missingSize = !sizeId && sizes.length > 1;
+  const soldOut = buyable ? sizes.filter((s) => stockOf(colorId, s.id) < 1) : [];
   const inquiry = p.isUpcoming ? `Hola! Avisame cuando ingrese ${p.name}, por favor.\n${p.url}` : productInquiry({ name: p.name, url: p.url, color: color?.name, size: size?.name });
   const step = "grid size-11 place-items-center disabled:opacity-35";
   const price = (
@@ -129,7 +133,7 @@ export function ProductView({ product: p, title, sizeChart }: { product: Product
                 {sizes.map((s) => {
                   const out = buyable && stockOf(colorId, s.id) < 1;
                   return (
-                    <label key={s.id} className={`relative grid h-12 min-w-14 place-items-center overflow-hidden rounded-ui border px-3 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${out ? "cursor-not-allowed border-line text-graphite" : "cursor-pointer border-field hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-on-ink"}`}>
+                    <label key={s.id} className={`relative grid h-12 min-w-14 place-items-center overflow-hidden rounded-ui border px-3 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${out ? "cursor-not-allowed border-line text-graphite" : `cursor-pointer hover:border-ink ${message && missingSize ? "border-danger" : "border-field"} has-checked:border-ink has-checked:bg-ink has-checked:text-on-ink`}`}>
                       <input type="radio" name={`${ids}-talle`} value={s.id} checked={s.id === sizeId} disabled={out} onChange={() => { setSizeId(s.id); setMessage(""); }} className="absolute inset-0 cursor-[inherit] opacity-0" />
                       {s.name}
                       {out && <><span aria-hidden className="absolute top-1/2 left-1/2 h-px w-[150%] -translate-1/2 -rotate-40 bg-field" /><span className="sr-only">, agotado</span></>}
@@ -137,6 +141,12 @@ export function ProductView({ product: p, title, sizeChart }: { product: Product
                   );
                 })}
               </div>
+            )}
+            <p id={`${ids}-msg`} role="alert" className="mt-3 text-sm font-semibold text-danger empty:hidden">{message}</p>
+            {soldOut.length > 0 && (
+              <a href={whatsappUrl(p.whatsapp, `Hola! Avisame cuando vuelva a entrar ${p.name}, color ${color?.name}, talle ${soldOut.length === 1 ? soldOut[0]!.name : "(completar)"}.\n${p.url}`)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 hover:no-underline">
+                ¿No está tu talle? Pedinos que te avisemos<span className="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
+              </a>
             )}
           </fieldset>
         )}
@@ -159,17 +169,20 @@ export function ProductView({ product: p, title, sizeChart }: { product: Product
             </div>
           </>
         )}
-        <p id={`${ids}-msg`} role="alert" className="mt-3 text-sm font-semibold text-danger empty:hidden">{message}</p>
         <WhatsAppLink number={p.whatsapp} text={inquiry} className={buttonClass({ variant: buyable ? "outline" : "primary", size: "lg", className: `w-full ${buyable ? "mt-3 max-md:hidden" : "mt-6"}` })}>
           {p.isUpcoming ? "Avisame cuando ingrese" : buyable ? "Consultar por WhatsApp" : "Consultar reposición"}
         </WhatsAppLink>
         {p.shipping && <p className="mt-5 text-sm text-graphite">{p.shipping}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-x-6 text-sm">
+          <Link href="/cambios-y-devoluciones" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:no-underline">Cambios y devoluciones</Link>
+          <ShareButton title={p.name} url={p.url} />
+        </div>
       </div>
 
       {buyable && (
         <div data-buybar role="region" aria-label="Comprar" className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-line bg-paper px-4 pt-3 pb-[calc(0.75rem+var(--hud)+env(safe-area-inset-bottom))] md:hidden">
           <p className="nums grid shrink-0 leading-tight [&_s]:text-sm">{price}</p>
-          <Button size="lg" onClick={addToCart} className="min-w-0 flex-1 px-3!">Agregar al carrito</Button>
+          <Button size="lg" onClick={addToCart} className="min-w-0 flex-1 px-3!">{missingSize ? "Elegir talle" : "Agregar al carrito"}</Button>
         </div>
       )}
       {sizeChart && <Dialog open={chartOpen} onClose={() => setChartOpen(false)} title="Medidas de la prenda">{sizeChart}</Dialog>}

@@ -67,10 +67,16 @@ export async function login(page: Page, email: string) {
   await page.getByRole("button", { name: "Ingresar" }).click();
   await page.waitForURL("**/admin");
 }
+/** Elige color o talle con la opción centrada: en el celular, la barra de compra tapa el borde inferior. */
+export async function pick(page: Page, name: string) {
+  const radio = page.getByRole("radio", { name, exact: true });
+  await radio.evaluate((el) => el.closest("label")!.scrollIntoView({ block: "center", behavior: "instant" }));
+  await radio.check({ force: true });
+}
 export async function addToCart(page: Page, shop: Shop, color = "Negro", size = "L", units = 1) {
   await page.goto(`/producto/${shop.slug}`);
-  await page.getByRole("radio", { name: color, exact: true }).check({ force: true });
-  await page.getByRole("radio", { name: size, exact: true }).check({ force: true });
+  await pick(page, color);
+  await pick(page, size);
   for (let i = 1; i < units; i++) await page.getByRole("button", { name: "Sumar una unidad" }).click();
   await page.getByRole("button", { name: "Agregar al carrito" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("dialog", { name: /Tu carrito/ })).toBeVisible();

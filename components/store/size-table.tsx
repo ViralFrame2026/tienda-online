@@ -15,8 +15,8 @@ export function SizeTable({ chart }: { chart: SizeChart }) {
           <caption className="sr-only">Medidas de {chart.name} en centímetros</caption>
           <thead>
             <tr className="border-b border-ink text-left align-bottom">
-              <th scope="col" className="py-2 pr-3 font-bold">Talle</th>
-              {cols.map((m) => <th key={m} scope="col" className="px-2 py-2 text-right leading-tight font-semibold">{MEASUREMENT_LABEL[m as Measurement] ?? m}</th>)}
+              <th scope="col" className="py-2 pr-2 font-bold sm:pr-3">Talle</th>
+              {cols.map((m) => <th key={m} scope="col" className="px-1 py-2 text-right leading-tight font-semibold max-sm:text-xs sm:px-2">{MEASUREMENT_LABEL[m as Measurement] ?? m}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -25,7 +25,7 @@ export function SizeTable({ chart }: { chart: SizeChart }) {
                 <th scope="row" className="py-3 pr-3 text-left font-bold">{s.name}</th>
                 {cols.map((m) => {
                   const v = chart.rows.find((r) => r.size.id === s.id && r.measurement === m)?.value_cm;
-                  return <td key={m} className="px-2 py-3 text-right">{v == null ? <span className="text-graphite">Sin dato</span> : cm(v)}</td>;
+                  return <td key={m} className="px-1 py-3 text-right sm:px-2">{v == null ? <span className="text-graphite">Sin dato</span> : cm(v)}</td>;
                 })}
               </tr>
             ))}

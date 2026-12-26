@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Tables } from "@/lib/database.types";
+import { searchTerms } from "@/lib/search";
 import { publicClient } from "@/lib/supabase/public";
 
 // Lecturas públicas de la tienda (RLS anónima + caché de 60 s con etiqueta "store").
@@ -30,9 +31,14 @@ export const getPage = cache(async (slug: string) => ok(await publicClient().fro
 
 export type ProductCard = {
   id: string; name: string; slug: string; price: number; list_price: number; on_sale: boolean; in_stock: boolean; is_new: boolean; is_upcoming: boolean;
-  is_demo: boolean; total_stock: number; colors: { name: string; hex: string }[]; images: { url: string; alt: string }[];
+  is_demo: boolean; total_stock: number; colors: { name: string; hex: string }[]; sizes: string[]; images: { url: string; alt: string }[];
 };
-const CARD = "id,name,slug,price,list_price,on_sale,in_stock,is_new,is_upcoming,is_demo,total_stock,colors,images";
+const CARD = "id,name,slug,price,list_price,on_sale,in_stock,is_new,is_upcoming,is_demo,total_stock,colors,size_ids,images";
+/** Talles con stock, en orden y por nombre. */
+async function toCards(rows: unknown): Promise<ProductCard[]> {
+  const sizes = await getSizes();
+  return (rows as (Omit<ProductCard, "sizes"> & { size_ids: string[] })[]).map(({ size_ids, ...p }) => ({ ...p, sizes: sizes.filter((s) => size_ids.includes(s.id)).map((s) => s.name) }));
+}
 
 export const SORTS = { novedades: "Novedades", "mas-vendidos": "Más vendidos", "menor-precio": "Menor precio", "mayor-precio": "Mayor precio" } as const;
 export type Sort = keyof typeof SORTS;
@@ -43,13 +49,20 @@ export type CatalogQuery = {
 };
 export const PAGE_SIZE = 12;
 
-const normalize = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
 export async function searchProducts(q: CatalogQuery): Promise<{ items: ProductCard[]; total: number; page: number; pages: number }> {
   const perPage = q.perPage ?? PAGE_SIZE;
   const page = Math.max(1, Math.min(q.page ?? 1, 500));
   let b = publicClient().from("catalog_products").select(CARD, { count: "exact" });
-  for (const word of normalize(q.search ?? "").split(/[^a-z0-9ñ]+/).filter(Boolean).slice(0, 6)) b = b.like("search_text", `%${word}%`);
+  if (q.search) {
+    const [colors, sizes] = await Promise.all([getColors(), getSizes()]);
+    for (const t of searchTerms(q.search, colors, sizes)) {
+      b = b.or([
+        `search_text.like.%${t.text}%`,
+        ...(t.colorIds.length ? [`color_ids.ov.{${t.colorIds.join(",")}}`] : []),
+        ...(t.sizeIds.length ? [`size_ids.ov.{${t.sizeIds.join(",")}}`] : []),
+      ].join(","));
+    }
+  }
   if (q.category?.rule === "on_sale" || q.onSale) b = b.eq("on_sale", true);
   else if (q.category?.rule === "new_arrivals" || q.isNew) b = b.eq("is_new", true);
   else if (q.category) b = b.eq("category_id", q.category.id);
@@ -70,7 +83,7 @@ export async function searchProducts(q: CatalogQuery): Promise<{ items: ProductC
   b = b.order("published_at", { ascending: false }).order("id");
   const res = await b.range((page - 1) * perPage, page * perPage - 1);
   if (res.error?.code === "PGRST103") return { items: [], total: 0, page, pages: 0 }; // página fuera de rango
-  const items = ok(res) as unknown as ProductCard[];
+  const items = await toCards(ok(res));
   const total = res.count ?? 0;
   return { items, total, page, pages: Math.ceil(total / perPage) };
 }
@@ -99,9 +112,9 @@ export type ProductDetail = NonNullable<Awaited<ReturnType<typeof getProduct>>>;
 export async function getRelated(p: { id: string; category_id: string | null }, limit = 4): Promise<ProductCard[]> {
   const db = publicClient();
   const base = () => db.from("catalog_products").select(CARD).neq("id", p.id).order("in_stock", { ascending: false }).order("published_at", { ascending: false }).order("id").limit(limit);
-  const same = p.category_id ? (ok(await base().eq("category_id", p.category_id)) as unknown as ProductCard[]) : [];
+  const same = p.category_id ? await toCards(ok(await base().eq("category_id", p.category_id))) : [];
   if (same.length >= limit) return same;
-  const rest = ok(await base()) as unknown as ProductCard[];
+  const rest = await toCards(ok(await base()));
   return [...same, ...rest.filter((r) => !same.some((s) => s.id === r.id))].slice(0, limit);
 }
 

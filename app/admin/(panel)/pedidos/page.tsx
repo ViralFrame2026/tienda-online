@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LinkTabs } from "@/components/admin/ops/ui";
@@ -18,7 +18,7 @@ const PER_PAGE = 25;
 const TAB_LABEL: Record<OrderStatus, string> = { pending: "Pendientes", confirmed: "Confirmados", preparing: "En preparación", ready: "Listos", shipped: "Enviados", delivered: "Entregados", cancelled: "Cancelados" };
 
 export default async function OrdersPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireStaff();
+  const staff = await requireStaff();
   const sp = await searchParams;
   const q = param(sp.q);
   const estado = param(sp.estado);
@@ -55,14 +55,14 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
 
   return (
     <>
-      <PageHeader title="Pedidos" description="El stock se descuenta recién cuando confirmás la venta." />
+      <PageHeader title="Pedidos" description="El stock se descuenta recién cuando confirmás la venta." actions={staff.role === "admin" && total > 0 && <a href={withParams(`${PATH}/exportar`, params)} download className={buttonClass({ variant: "outline" })}><Download aria-hidden className="size-4" />Exportar a Excel</a>} />
       <LinkTabs label="Pedidos por estado" tabs={[tab("", "Todos", count[0]!), ...ORDER_STATUSES.map((s, i) => tab(s, TAB_LABEL[s], count[i + 2]!)).toSpliced(1, 0, tab("ventas", "Ventas confirmadas", count[1]!))]} />
       <form action={PATH} role="search" className="mb-5 grid grid-cols-2 items-end gap-3 lg:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_auto]">
         {status && <input type="hidden" name="estado" value={status} />}
         <div className="col-span-2 lg:col-span-1"><Input key={q} label="Buscar" name="q" type="search" defaultValue={q} maxLength={80} placeholder="Código, nombre o teléfono" /></div>
         <div className="col-span-2 sm:col-span-1"><Select key={pago} label="Pago" name="pago" defaultValue={pago}><option value="">Todos</option><option value="unpaid">Sin pago</option><option value="paid">Pagado</option></Select></div>
-        <div className="max-sm:order-1"><Input key={desde} label="Desde" name="desde" type="date" defaultValue={desde} /></div>
-        <div className="max-sm:order-1"><Input key={hasta} label="Hasta" name="hasta" type="date" defaultValue={hasta} /></div>
+        <div className="min-w-0 max-sm:order-1"><Input key={desde} label="Desde" name="desde" type="date" defaultValue={desde} /></div>
+        <div className="min-w-0 max-sm:order-1"><Input key={hasta} label="Hasta" name="hasta" type="date" defaultValue={hasta} /></div>
         <div className="flex gap-2 max-sm:order-2 max-sm:col-span-2">
           <Button type="submit"><Search aria-hidden className="size-4" />Filtrar</Button>
           {filtered && <Link href={withParams(PATH, { estado: status })} className={buttonClass({ variant: "ghost" })}>Limpiar</Link>}

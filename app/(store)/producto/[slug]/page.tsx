@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/store/breadcrumbs";
 import { getCatalogIndex } from "@/components/store/data";
 import { ShowcaseGrid } from "@/components/store/product-card";
 import { ProductView } from "@/components/store/product-view";
+import { RecentlyViewed } from "@/components/store/recently-viewed";
 import { absolute, excerpt, JsonLd, pageMeta } from "@/components/store/seo";
 import { hasRows, SizeTable } from "@/components/store/size-table";
 import { getProduct, getRelated, getSettings } from "@/lib/catalog";
@@ -40,8 +41,10 @@ export default async function Producto({ params }: Props) {
       {!p.is_demo && (
         <JsonLd data={{
           "@type": "Product", name: p.name, description: excerpt(p.description || p.name, 500), url: absolute(path), productID: p.id,
-          image: p.images.map((i) => absolute(i.url)), brand: { "@type": "Brand", name: s.brand_name }, ...(p.category && { category: p.category.name }),
-          offers: { "@type": "Offer", url: absolute(path), priceCurrency: "ARS", price: p.current_price, availability: `https://schema.org/${p.in_stock && !p.is_upcoming ? "InStock" : "OutOfStock"}` },
+          image: p.images.map((i) => absolute(i.url)), sku: p.variants[0]?.sku, color: [...new Set(p.variants.map((v) => v.color.name))].join(", "), size: [...new Set(p.variants.map((v) => v.size.name))], brand: { "@type": "Brand", name: s.brand_name }, ...(p.category && { category: p.category.name }),
+          offers: { "@type": "Offer", url: absolute(path), priceCurrency: "ARS", price: p.current_price, availability: `https://schema.org/${p.in_stock && !p.is_upcoming ? "InStock" : "OutOfStock"}`, itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: s.brand_name },
+            // Derecho de arrepentimiento: 10 días y sin costo (art. 34, Ley 24.240).
+            hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "AR", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 10, returnFees: "https://schema.org/FreeReturn" } },
         }} />
       )}
       <div className="mt-2">
@@ -90,6 +93,7 @@ export default async function Producto({ params }: Props) {
           <ShowcaseGrid items={related} />
         </section>
       )}
+      <RecentlyViewed className="mt-16" current={{ slug: p.slug, name: p.name, image: p.images[0]?.url ?? null }} />
     </div>
   );
 }

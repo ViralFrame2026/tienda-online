@@ -42,6 +42,9 @@
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
+/* Esquina cortada: el gesto de la marca. Solo en fondos, nunca en controles, porque también recorta el foco. */
+@utility ochava { clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 100% 1.25rem, 100% 100%, 0 100%); }
+@utility ochava-lg { clip-path: polygon(0 0, calc(100% - 4rem) 0, 100% 4rem, 100% 100%, 0 100%); }
 @utility nums { font-variant-numeric: tabular-nums; }
 @utility shell { width: 100%; max-width: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
 @media (prefers-reduced-motion: reduce) {
@@ -57,6 +60,7 @@ dialog[open].dialog-pop { animation: pop 0.2s var(--ease-out-soft); }
 /* ───────── Tienda ───────── */
 /* La barra de compra móvil ocupa el borde inferior: el botón de WhatsApp y el pie se corren para no quedar tapados. */
 @media (width < 48rem) {
+  html:has([data-buybar]) { scroll-padding-bottom: calc(6rem + var(--hud, 0px)); } /* el foco no queda detrás de la barra */
   body:has([data-buybar]) .store-footer { padding-bottom: calc(5rem + var(--hud, 0px) + env(safe-area-inset-bottom)); }
 }
 body:not(:has(.store-footer)) { padding-bottom: var(--hud, 0px); }

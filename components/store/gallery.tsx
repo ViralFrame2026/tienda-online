@@ -35,7 +35,7 @@ export function Gallery({ images, name, target }: { images: GalleryImage[]; name
           className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-ui motion-safe:scroll-smooth">
           {images.map((img, i) => (
             <button key={img.id} type="button" onClick={() => setZoom(true)} aria-label={`Ampliar foto ${i + 1} de ${images.length}: ${alt(i)}`} tabIndex={i === index ? 0 : -1}
-              className="relative aspect-4/5 w-full shrink-0 cursor-zoom-in snap-center bg-mist focus-visible:-outline-offset-4">
+              className="relative aspect-4/5 w-full shrink-0 max-md:aspect-auto max-md:h-[52svh] max-md:min-h-72 cursor-zoom-in snap-center bg-mist focus-visible:-outline-offset-4">
               <Image src={img.url} alt="" fill sizes="(min-width: 64rem) 50vw, (min-width: 48rem) 52vw, 100vw" preload={i === 0} fetchPriority={i === 0 ? "high" : undefined} className="object-cover" />
             </button>
           ))}

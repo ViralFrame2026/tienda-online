@@ -27,7 +27,7 @@ export type Quote = {
 export async function quoteCart(items: { variantId: string; quantity: number }[], coupon = ""): Promise<Quote | null> {
   const parsed = Items.safeParse(items);
   if (!parsed.success) return null;
-  const { data, error } = await serviceClient().rpc("quote_cart", { p_items: toDb(parsed.data), p_coupon: coupon.slice(0, 30), p_client: await clientId() });
+  const { data, error } = await serviceClient().rpc("quote_cart", { p_items: toDb(parsed.data), p_coupon: String(coupon ?? "").slice(0, 30), p_client: await clientId() });
   if (error) { console.error("[quote]", error.code, error.message); return null; }
   return data as unknown as Quote;
 }
