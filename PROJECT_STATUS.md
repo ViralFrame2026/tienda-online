@@ -2,7 +2,6 @@
 
 **Fase actual:** publicado en https://tienda-viralframe.netlify.app. Los pedidos por WhatsApp funcionan y el administrador está creado.
 **Marca:** Ochava (provisoria: falta que el dueño la confirme y consulte el INPI). Se cambia desde el panel; `supabase/marca.sql` guarda los textos.
-**Publicado:** 26/12/2026, https://tienda-viralframe.netlify.app
 **Última actualización:** 26/12/2026.
 **Último commit estable:** el más reciente de `main` (`git log -1`).
 
@@ -57,6 +56,7 @@ Dos agentes independientes, uno de seguridad y otro de experiencia de compra. Si
 | Alta | Categorías vacías en el menú | Aparecen cuando tienen productos |
 | Alta | Carrito largo antes del botón de compra | Dirección y cupón plegados |
 | Media | El botón de WhatsApp tapaba precios; tabla de medidas cortada | Se corre al bajar; tabla ajustada |
+| Media | En un teléfono lento, lo escrito en la ficha del panel antes de terminar de cargar no se guardaba | Los campos se habilitan cuando la página está lista |
 | Baja | Límites evitables rotando direcciones IPv6; error 500 con un cupón mal formado | Se cuenta por red; se valida |
 
 Además se agregó un freno propio a la prueba de contraseñas y la cookie de sesión dejó de ser legible por scripts.

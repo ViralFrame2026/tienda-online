@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAction } from "@/components/admin/catalog/use-action";
 import { Card } from "@/components/admin/ui";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ const initial = (p: EditableProduct | null) => ({
   low_stock_threshold: String(p?.low_stock_threshold ?? 3), seo_title: p?.seo_title ?? "", seo_description: p?.seo_description ?? "",
 });
 type Values = ReturnType<typeof initial>;
+const never = () => () => {};
 
 const SALE_TEXT = { active: "La promoción está vigente.", scheduled: "La promoción está programada.", expired: "La promoción ya terminó: se cobra el precio de lista.", none: "" };
 
@@ -38,6 +39,8 @@ function CheckGroup({ legend, options, value, onChange, empty }: { legend: strin
 /** Ficha del producto. Imágenes y variantes se guardan aparte, en sus propias secciones. */
 export function ProductForm({ product, options, readOnly = false }: { product: EditableProduct | null; options: ProductOptions; readOnly?: boolean }) {
   const { run, pending, fields: err, error, router } = useAction();
+  // Lo escrito antes de que la página termine de cargar se perdería: los campos esperan.
+  const ready = useSyncExternalStore(never, () => true, () => false);
   const [v, setV] = useState<Values>(() => initial(product));
   const [saved, setSaved] = useState(v);
   const [ownSlug, setOwnSlug] = useState(Boolean(product));
@@ -75,7 +78,7 @@ export function ProductForm({ product, options, readOnly = false }: { product: E
         onOk: ({ id }) => { setSaved(v); if (!product) router.push(`/admin/productos/${id}`); },
       });
     }}>
-      <fieldset disabled={readOnly} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <fieldset disabled={readOnly || !ready} className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <legend className="sr-only">Datos del producto</legend>
         <div className="grid min-w-0 gap-6">
           <Card title="Datos generales"><div className="grid gap-5">

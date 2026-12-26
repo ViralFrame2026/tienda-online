@@ -71,11 +71,8 @@ test("cambiar un precio en el panel actualiza la tienda", async ({ page, context
   await expect(page.getByText("$20.000").filter({ visible: true }).first()).toBeVisible();
   await login(page, admin);
   await page.goto(`/admin/productos/${shop.productId}`);
-  const price = page.getByLabel(/^Precio promocional/);
-  const save = page.getByRole("button", { name: /^Guardar/ }).first();
-  // Lo escrito antes de que el formulario termine de cargar no cuenta como cambio.
-  await expect(async () => { await price.fill(""); await price.fill("18.500"); await expect(save).toBeEnabled({ timeout: 1000 }); }).toPass();
-  await save.click();
+  await page.getByLabel(/^Precio promocional/).fill("18.500");
+  await page.getByRole("button", { name: /^Guardar/ }).first().click();
   await expect.poll(async () => (await db.from("products").select("sale_price").eq("id", shop.productId).single()).data!.sale_price).toBe(18500);
   await expect(page.getByText("Cambios guardados").filter({ visible: true }).first()).toBeVisible();
   // En otra pestaña, como un cliente: comparte la caché del navegador y no interrumpe al panel, que se está actualizando.
